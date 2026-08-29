@@ -218,6 +218,7 @@
   <div class="links">
     <a href="#start" class="active">Start</a>
     <a href="#models">Models</a>
+    <a href="#products">Products</a>
     <a href="#config">Config</a>
     <a href="#examples">Code Examples</a>
     <a href="#advanced">Advanced</a>
@@ -292,7 +293,176 @@ message = client.messages.<span class="fn">create</span>(
   <div class="callout warn"><b>⚠️ Model naming tip</b>Use exact snapshots (e.g. <code class="inline">claude-sonnet-4-5-20250929</code>) in production to freeze behavior; use aliases (e.g. <code class="inline">claude-sonnet-4-5</code>) in development to auto-track improvements.</div>
 </section>
 
-<!-- ================= CONFIG ================= -->
+<!-- ================= PRODUCTS ================= -->
+<section id="products">
+  <div class="sec-head">
+    <span class="tag t2">★ Claude Products</span>
+    <h2>The product family — features &amp; configuration</h2>
+    <p>Six surfaces where Claude lives. Each card lists the standout features, then its own config / setup parameters with copy-ready examples.</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="card feature f1">
+      <h3><span class="ico">💬</span> Claude.ai — Web, iOS &amp; Android</h3>
+      <p>The consumer chat app — the fastest way to use Claude with zero setup.</p>
+      <ul>
+        <li><b>Projects</b> — bundle custom instructions + knowledge files; every chat in the project inherits them</li>
+        <li><b>Artifacts</b> — live-rendered side panel for code, HTML, docs &amp; diagrams you can run/edit</li>
+        <li><b>Extended Thinking toggle</b> — deep reasoning mode for hard problems</li>
+        <li><b>File upload &amp; analysis</b> · <b>Web search</b> · <b>Styles</b> (custom response formats)</li>
+      </ul>
+      <p style="margin-top:10px"><b>⚙️ Config:</b> model picker (Opus/Sonnet/Haiku) per chat · <code class="inline">Settings → Profile</code> for global personal preferences · <code class="inline">Settings → Capabilities</code> to enable web search / artifacts · per-Project <i>custom instructions</i> + <i>project knowledge</i> uploads.</p>
+    </div>
+    <div class="card feature f3">
+      <h3><span class="ico">🖥️</span> Claude Desktop</h3>
+      <p>The native macOS / Windows app — same chat plus deep local-machine integration via MCP.</p>
+      <ul>
+        <li><b>MCP connectors</b> — give Claude safe access to local files, databases, and tools</li>
+        <li><b>Local file &amp; folder access</b> · <b>screenshot / window capture</b> for on-screen context</li>
+        <li>Same Projects, Artifacts &amp; model picker as claude.ai</li>
+      </ul>
+      <p style="margin-top:10px"><b>⚙️ Config:</b> MCP servers are declared in <code class="inline">claude_desktop_config.json</code> (path below) — restart the app after edits.</p>
+    </div>
+    <div class="card feature f2">
+      <h3><span class="ico">⌨️</span> Claude Code</h3>
+      <p>The agentic coding CLI — Claude plans, edits files, runs commands, and handles git in your terminal and IDE.</p>
+      <ul>
+        <li><b>Agentic edits</b> — multi-file changes with diffs you approve; runs tests &amp; fixes failures</li>
+        <li><b>CLAUDE.md</b> — project memory file holding conventions &amp; commands</li>
+        <li><b>Subagents, hooks, slash commands</b> (<code class="inline">/model</code>, <code class="inline">/memory</code>) · VS Code &amp; JetBrains extensions</li>
+      </ul>
+      <p style="margin-top:10px"><b>⚙️ Config:</b> <code class="inline">npm install -g @anthropic-ai/claude-code</code> → run <code class="inline">claude</code> → settings in <code class="inline">~/.claude/settings.json</code> (user) and <code class="inline">.claude/settings.json</code> (project) — full example below.</p>
+    </div>
+    <div class="card feature f4">
+      <h3><span class="ico">🔌</span> Claude API</h3>
+      <p>The developer platform — everything on this page's <a href="#advanced" style="color:#7dd3fc">Advanced section</a> is API power: tools, vision, streaming, caching, batch, citations.</p>
+      <ul>
+        <li>Pay-per-token, no seat limits, full programmatic control</li>
+        <li>SDKs for Python &amp; TypeScript; OpenAPI-compatible endpoints</li>
+        <li>Workbench in the Console for testing prompts before shipping</li>
+      </ul>
+      <p style="margin-top:10px"><b>⚙️ Config:</b> request parameters below — auth via <code class="inline">ANTHROPIC_API_KEY</code> env var (never hard-code), version header <code class="inline">anthropic-version: 2023-06-01</code>.</p>
+    </div>
+    <div class="card feature f6">
+      <h3><span class="ico">🏢</span> Claude for Work — Team &amp; Enterprise</h3>
+      <p>Claude.ai for organizations, with administration and compliance layered on top.</p>
+      <ul>
+        <li><b>Shared Projects</b> &amp; team knowledge · higher usage limits</li>
+        <li><b>Admin Console</b> — members, roles, usage &amp; spend dashboards</li>
+        <li><b>Enterprise:</b> SSO/SAML, SCIM, audit logs, no training on your data, data retention controls</li>
+      </ul>
+      <p style="margin-top:10px"><b>⚙️ Config:</b> Admin Console → <i>Members &amp; roles</i>, <i>SSO</i>, <i>Usage &amp; billing</i>; per-workspace content filters and Claude Code seat assignment.</p>
+    </div>
+    <div class="card feature f5">
+      <h3><span class="ico">☁️</span> Claude on Cloud — Bedrock &amp; Vertex</h3>
+      <p>Run Claude inside AWS or GCP when procurement, VPCs, and compliance demand it.</p>
+      <ul>
+        <li><b>Amazon Bedrock</b> — IAM auth, regional endpoints, Converse API</li>
+        <li><b>Google Vertex AI</b> — GCP project auth, same Messages schema</li>
+        <li>Model IDs differ per platform (examples in the config block below)</li>
+      </ul>
+      <p style="margin-top:10px"><b>⚙️ Config:</b> cloud credentials via <code class="inline">AWS_*</code> / <code class="inline">GOOGLE_*</code> env vars — no Anthropic key needed; region must support the model.</p>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="codecard">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">~/.claude/settings.json — Claude Code config</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code>{
+  <span class="pr">"model"</span>: <span class="str">"claude-sonnet-4-5"</span>,
+  <span class="pr">"permissions"</span>: {
+    <span class="pr">"allow"</span>: [
+      <span class="str">"Bash(npm run test*)"</span>,       <span class="cm"># auto-approve test runs</span>
+      <span class="str">"Edit"</span>, <span class="str">"Write"</span>
+    ],
+    <span class="pr">"deny"</span>: [
+      <span class="str">"Bash(rm -rf *)"</span>,            <span class="cm"># never allow</span>
+      <span class="str">"Read(.env*)"</span>                <span class="cm"># protect secrets</span>
+    ]
+  },
+  <span class="pr">"env"</span>: {
+    <span class="pr">"ANTHROPIC_MODEL"</span>: <span class="str">"claude-sonnet-4-5"</span>
+  },
+  <span class="pr">"includeCoAuthoredBy"</span>: <span class="num">false</span>
+}</code></pre>
+      <div class="bar" style="border-top:1px solid var(--card-border)"><span class="fname">.mcp.json — project MCP servers</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code>{
+  <span class="pr">"mcpServers"</span>: {
+    <span class="pr">"github"</span>: {
+      <span class="pr">"command"</span>: <span class="str">"npx"</span>,
+      <span class="pr">"args"</span>: [<span class="str">"-y"</span>, <span class="str">"@modelcontextprotocol/server-github"</span>],
+      <span class="pr">"env"</span>: { <span class="pr">"GITHUB_TOKEN"</span>: <span class="str">"ghp_..."</span> }
+    }
+  }
+}</code></pre>
+    </div>
+    <div class="codecard">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">claude_desktop_config.json — Desktop MCP</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+      <div style="padding:12px 20px 0; font-size:.78rem; color:var(--muted); font-family:var(--mono)">macOS: ~/Library/Application Support/Claude/<br/>Windows: %APPDATA%\Claude\</div>
+<pre><code>{
+  <span class="pr">"mcpServers"</span>: {
+    <span class="pr">"filesystem"</span>: {
+      <span class="pr">"command"</span>: <span class="str">"npx"</span>,
+      <span class="pr">"args"</span>: [
+        <span class="str">"-y"</span>,
+        <span class="str">"@modelcontextprotocol/server-filesystem"</span>,
+        <span class="str">"/Users/you/projects"</span>      <span class="cm"># allowed root only</span>
+      ]
+    },
+    <span class="pr">"sqlite"</span>: {
+      <span class="pr">"command"</span>: <span class="str">"uvx"</span>,
+      <span class="pr">"args"</span>: [<span class="str">"mcp-server-sqlite"</span>, <span class="str">"--db-path"</span>, <span class="str">"app.db"</span>]
+    }
+  }
+}</code></pre>
+      <div class="callout tip" style="margin:0 16px 16px"><b>💡 CLAUDE.md</b>Create <code class="inline">CLAUDE.md</code> in your repo root with build commands, conventions &amp; quirks — Claude Code reads it automatically at startup. Use <code class="inline">/memory</code> to edit it in-session.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:28px; padding:10px">
+    <div style="padding:14px 16px 4px"><b style="font-size:1.05rem">🔌 Claude API — request parameters reference</b></div>
+    <table class="models">
+      <thead><tr><th>Parameter</th><th>What it does</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip c">model</span></td><td>Which Claude to use (alias or dated snapshot)</td><td><span class="chip">claude-sonnet-4-5</span></td></tr>
+        <tr><td><span class="chip c">max_tokens</span></td><td><b>Required.</b> Hard cap on output length</td><td><span class="chip">4096</span></td></tr>
+        <tr><td><span class="chip c">messages</span></td><td><b>Required.</b> Alternating user/assistant turns</td><td><span class="chip">[{role, content}]</span></td></tr>
+        <tr><td><span class="chip v">system</span></td><td>Persistent persona, rules &amp; output format</td><td><span class="chip">"You are a..."</span></td></tr>
+        <tr><td><span class="chip v">temperature</span></td><td>Randomness: 0 = deterministic, 1 = creative</td><td><span class="chip">0.7</span></td></tr>
+        <tr><td><span class="chip v">top_p / top_k</span></td><td>Nucleus / top-k sampling refinement</td><td><span class="chip">0.9 / 40</span></td></tr>
+        <tr><td><span class="chip v">stop_sequences</span></td><td>Early-stop markers in output</td><td><span class="chip">["END"]</span></td></tr>
+        <tr><td><span class="chip g">stream</span></td><td>Token-by-token SSE streaming</td><td><span class="chip">true</span></td></tr>
+        <tr><td><span class="chip g">tools + tool_choice</span></td><td>Function definitions &amp; forcing strategy</td><td><span class="chip">[schema...] / "auto"</span></td></tr>
+        <tr><td><span class="chip g">thinking</span></td><td>Extended reasoning with token budget</td><td><span class="chip">{"budget_tokens":10k}</span></td></tr>
+        <tr><td><span class="chip g">metadata.user_id</span></td><td>Per-request tracking identifier</td><td><span class="chip">"u_123"</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="codecard" style="margin-top:26px">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">cloud.py — Bedrock &amp; Vertex setup</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code><span class="cm"># ── AWS Bedrock (uses IAM creds: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY)</span>
+<span class="kw">import</span> boto3
+
+bedrock = boto3.<span class="fn">client</span>(<span class="str">"bedrock-runtime"</span>, region_name=<span class="str">"us-east-1"</span>)
+resp = bedrock.<span class="fn">converse</span>(
+    modelId=<span class="str">"anthropic.claude-sonnet-4-5-20250929-v1:0"</span>,  <span class="cm"># Bedrock-style ID</span>
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+               <span class="str">"content"</span>: [{<span class="str">"text"</span>: <span class="str">"Hello Claude on AWS!"</span>}]}],
+)
+<span class="cm"># ...</span>
+
+<span class="cm"># ── Google Vertex AI (uses GCP creds: GOOGLE_APPLICATION_CREDENTIALS)</span>
+<span class="kw">from</span> anthropic <span class="kw">import</span> AnthropicVertex
+
+client = <span class="fn">AnthropicVertex</span>(region=<span class="str">"us-east5"</span>, project_id=<span class="str">"my-gcp-project"</span>)
+message = client.messages.<span class="fn">create</span>(
+    model=<span class="str">"claude-sonnet-4-5@20250929"</span>,                 <span class="cm"># Vertex-style ID</span>
+    max_tokens=<span class="num">1024</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Hello Claude on GCP!"</span>}],
+)</code></pre>
+  </div>
+  <div class="callout tip"><b>💡 Which product when?</b>Exploring or daily chat → <b>claude.ai</b> · coding → <b>Claude Code</b> · local tools &amp; files → <b>Desktop + MCP</b> · building apps → <b>API</b> · org rollout → <b>Team/Enterprise</b> · strict cloud compliance → <b>Bedrock/Vertex</b>. The model is the same everywhere — your config just changes the delivery surface.</div>
+</section>
+
 <section id="config">
   <div class="sec-head">
     <span class="tag t3">03 · Configuration</span>
@@ -625,6 +795,11 @@ message = client.messages.<span class="fn">create</span>(
     <span class="tag t2">07 · Interview Prep</span>
     <h2>Common Claude interview questions</h2>
     <p>Click a question to reveal a model answer. Work through Basic → Intermediate → Advanced; the advanced ones come up in senior / AI-engineer interviews.</p>
+    <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap">
+      <button class="tab" onclick="toggleAllQA(true)">⬇ Expand all</button>
+      <button class="tab" onclick="toggleAllQA(false)">⬆ Collapse all</button>
+      <span style="font-size:.8rem; color:var(--muted); align-self:center">250 questions · Q1–150 Core · R1–50 RAG · M1–50 MCP</span>
+    </div>
   </div>
 
   <div class="lvl basic"><span class="badge">🟢 Basic</span><span class="line"></span></div>
@@ -636,22 +811,208 @@ message = client.messages.<span class="fn">create</span>(
     <div class="ans">The system prompt sets persistent context — persona, tone, constraints, output format — that governs the entire conversation, while user messages are individual conversational turns. Best practice: put identity, rules, and formatting requirements in <code class="inline">system</code>; keep user messages for the actual task. It's the highest-leverage place to steer behavior.</div></details>
   <details class="qa"><summary><span class="qn">Q4</span>What does <i>temperature</i> control, and what values would you use?<span class="chev">▶</span></summary>
     <div class="ans">Temperature scales randomness in token sampling. Use <code class="inline">0.0–0.3</code> for extraction, classification, and code generation (deterministic), <code class="inline">0.5–0.7</code> for general assistants, and <code class="inline">0.8–1.0</code> for brainstorming and creative writing. For structured/evaluable outputs, keep it at or near 0.</div></details>
+  <details class="qa"><summary><span class="qn">Q5</span>What exactly is a <i>token</i>?<span class="chev">▶</span></summary>
+    <div class="ans">The unit of text the model reads and writes — roughly <b>4 characters</b> or <b>¾ of a word</b> in English. Both what you send (input) and what Claude generates (output) are metered in tokens, and both count against the context window.</div></details>
+  <details class="qa"><summary><span class="qn">Q6</span>Why should developers care about tokens?<span class="chev">▶</span></summary>
+    <div class="ans">Two reasons: <b>cost</b> (billing is per million input/output tokens) and <b>limits</b> (everything — system, history, documents, and the reply — must fit in the context window). A good mental model: 1,000 tokens ≈ 750 English words.</div></details>
+  <details class="qa"><summary><span class="qn">Q7</span>Which models make up the current Claude family?<span class="chev">▶</span></summary>
+    <div class="ans"><b>Opus</b> (frontier reasoning, e.g. claude-opus-4-1), <b>Sonnet</b> (balanced default, claude-sonnet-4-5), and <b>Haiku</b> (fastest and cheapest, claude-haiku-4-5). Same API shape for all — you swap one <code class="inline">model</code> string.</div></details>
+  <details class="qa"><summary><span class="qn">Q8</span>How do you pick between Opus, Sonnet, and Haiku?<span class="chev">▶</span></summary>
+    <div class="ans">Start with <b>Sonnet</b> as the default; drop to <b>Haiku</b> for high-volume, simple tasks (classification, routing, extraction); reach for <b>Opus</b> when tasks are genuinely hard (multi-step reasoning, complex agents, nuanced analysis). Benchmark on your own evals rather than guessing.</div></details>
+  <details class="qa"><summary><span class="qn">Q9</span>What is the <i>context window</i>?<span class="chev">▶</span></summary>
+    <div class="ans">The maximum amount of text the model can attend to in a single request — <b>200K tokens</b> standard, up to <b>1M</b> on Sonnet 4.5. It includes your system prompt, all conversation history, attached documents/images, <i>and</i> the generated output.</div></details>
+  <details class="qa"><summary><span class="qn">Q10</span>Where do you get an API key, and how should you store it?<span class="chev">▶</span></summary>
+    <div class="ans">Create one in the <b>Anthropic Console</b>, then store it in the <code class="inline">ANTHROPIC_API_KEY</code> environment variable (or a secrets manager). Never hardcode it or commit it to git — the SDKs pick up the env var automatically.</div></details>
+  <details class="qa"><summary><span class="qn">Q11</span>Which SDKs does Anthropic provide?<span class="chev">▶</span></summary>
+    <div class="ans">Official <b>Python</b> (<code class="inline">pip install anthropic</code>) and <b>TypeScript</b> (<code class="inline">npm install @anthropic-ai/sdk</code>) SDKs — both support async and streaming. Otherwise, it's a plain REST API, callable from any language with HTTP.</div></details>
+  <details class="qa"><summary><span class="qn">Q12</span>What is the Anthropic Console / Workbench?<span class="chev">▶</span></summary>
+    <div class="ans">A browser-based IDE at console.anthropic.com for prototyping prompts (the <b>Workbench</b>), inspecting token usage and cost per request, creating API keys, and managing spend limits — useful before writing any code.</div></details>
+  <details class="qa"><summary><span class="qn">Q13</span>What roles exist in the <i>messages</i> array, and what are the rules?<span class="chev">▶</span></summary>
+    <div class="ans">Alternating <code class="inline">user</code> and <code class="inline">assistant</code> turns. The first message must be <code class="inline">user</code>, and strict alternation is required (no two user messages back-to-back — merge them). The final <code class="inline">assistant</code> message becomes Claude's next-turn <i>prefill</i>.</div></details>
+  <details class="qa"><summary><span class="qn">Q14</span>What is <i>streaming</i> and why use it?<span class="chev">▶</span></summary>
+    <div class="ans">Setting <code class="inline">stream: true</code> (or the SDK's stream helpers) delivers tokens over SSE as they're generated, instead of one final payload. First tokens appear in a few hundred milliseconds — dramatically better perceived latency for chat UIs, and it avoids long-request proxy timeouts.</div></details>
+  <details class="qa"><summary><span class="qn">Q15</span>What happens when the output hits <i>max_tokens</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Generation stops mid-sentence and <code class="inline">stop_reason</code> comes back as <code class="inline">"max_tokens"</code> — your text is truncated. Since it's a <b>required</b> parameter, always size it with headroom (or stream) and check <code class="inline">stop_reason</code> before displaying results.</div></details>
+  <details class="qa"><summary><span class="qn">Q16</span>What are <i>stop_sequences</i>?<span class="chev">▶</span></summary>
+    <div class="ans">An array of strings that halt generation the moment Claude would emit one — e.g. <code class="inline">["END"]</code> or <code class="inline">["\n\nHuman:"]</code>. When one fires, <code class="inline">stop_reason</code> is <code class="inline">"stop_sequence"</code> and the output text stops <i>before</i> the sequence.</div></details>
+  <details class="qa"><summary><span class="qn">Q17</span>What are the possible <i>stop_reason</i> values?<span class="chev">▶</span></summary>
+    <div class="ans"><code class="inline">end_turn</code> (finished naturally), <code class="inline">max_tokens</code> (ran out of budget), <code class="inline">stop_sequence</code> (hit your sequence), and <code class="inline">tool_use</code> (wants to call a tool). Production code should branch on all of them.</div></details>
+  <details class="qa"><summary><span class="qn">Q18</span>Which API errors should you expect, and how do you respond?<span class="chev">▶</span></summary>
+    <div class="ans"><b>400</b> invalid request (fix payload), <b>401</b> auth (fix key), <b>429</b> rate-limited (retry with backoff), <b>500</b> server error and <b>529</b> overloaded (retry with backoff). Retry only transient codes — never retry a 400 unchanged.</div></details>
+  <details class="qa"><summary><span class="qn">Q19</span>What is <i>rate limiting</i> and how do you handle it?<span class="chev">▶</span></summary>
+    <div class="ans">Limits per organization tier on requests per minute and input/output tokens per minute. Handle <b>429</b>s with exponential backoff + jitter, queue or batch requests, and keep usage under ~80% of your limits. Upgrading your usage tier raises the ceilings.</div></details>
+  <details class="qa"><summary><span class="qn">Q20</span>Temperature vs <i>top_p</i> — what's the difference?<span class="chev">▶</span></summary>
+    <div class="ans">Both control randomness. <b>Temperature</b> flattens or sharpens the whole probability distribution; <b>top_p</b> cuts off sampling to the most-probable tokens whose cumulative probability is under p. Adjust <b>one of them, not both</b> — combining them makes behavior hard to reason about.</div></details>
+  <details class="qa"><summary><span class="qn">Q21</span>What does <i>top_k</i> do?<span class="chev">▶</span></summary>
+    <div class="ans">Restricts each sampling step to the <b>K most likely tokens</b> only (e.g. top_k=40). Smaller K → more focused, predictable output; useful with creative tasks to prune the long tail of unlikely tokens.</div></details>
+  <details class="qa"><summary><span class="qn">Q22</span>What is <i>prompt engineering</i>?<span class="chev">▶</span></summary>
+    <div class="ans">The discipline of crafting inputs so the model reliably produces the output you want: clear instructions, role assignment via system prompts, examples, structured formatting (XML tags), and task decomposition. It's the primary way to adapt Claude, since fine-tuning isn't offered.</div></details>
+  <details class="qa"><summary><span class="qn">Q23</span>Why is "be clear and direct" the #1 prompting tip?<span class="chev">▶</span></summary>
+    <div class="ans">The model can't read minds — vague prompts get generic answers. State the task, audience, constraints, and <b>exact output format</b> explicitly; tell it what <i>to</i> do rather than only what to avoid; put long context before instructions.</div></details>
+  <details class="qa"><summary><span class="qn">Q24</span>What are multi-shot (few-shot) examples?<span class="chev">▶</span></summary>
+    <div class="ans">Including one or more worked input→output examples in the prompt to teach format, tone, and edge-case handling. More, diverse examples → more consistent outputs, especially for classification and structured extraction. Put them after instructions, before the real input.</div></details>
+  <details class="qa"><summary><span class="qn">Q25</span>What is chain-of-thought ("let Claude think")?<span class="chev">▶</span></summary>
+    <div class="ans">Asking the model to reason step-by-step before giving a final answer — e.g. "think step by step, then answer inside &lt;answer&gt; tags." Giving thinking room before the answer measurably improves math, logic, and analysis. The structured version is the <b>Extended Thinking</b> feature.</div></details>
+  <details class="qa"><summary><span class="qn">Q26</span>Why use <b>XML tags</b> in prompts?<span class="chev">▶</span></summary>
+    <div class="ans">Claude was trained on XML-heavy text, so tags like <code class="inline">&lt;document&gt;</code>, <code class="inline">&lt;instructions&gt;</code>, <code class="inline">&lt;examples&gt;</code> cleanly delimit parts of your prompt, prevent instruction confusion with data content, and give you reliable parse targets in the response.</div></details>
+  <details class="qa"><summary><span class="qn">Q27</span>How do you get reliable structured output (JSON)?<span class="chev">▶</span></summary>
+    <div class="ans">Specify the exact schema in the prompt, wrap output in tags like <code class="inline">&lt;json&gt;</code>, use low temperature, and validate + retry on parse failure. For hard guarantees, use <b>tool-use / structured-output</b> mode where the API enforces the schema server-side.</div></details>
+  <details class="qa"><summary><span class="qn">Q28</span>What is a <i>hallucination</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Confident, fluent output that is factually wrong or invented — fake citations, wrong APIs, made-up numbers. It's inherent to next-token prediction, not a "bug," so you mitigate it with design (grounding, citations, evals) rather than expecting zero.</div></details>
+  <details class="qa"><summary><span class="qn">Q29</span>How do you reduce hallucinations in practice?<span class="chev">▶</span></summary>
+    <div class="ans">Explicitly permit <i>"I don't know"</i>, ground answers in provided documents (RAG) and require quotes/citations, keep temperature low for factual tasks, and verify behavior with an eval suite. Never ask the model to be a source of truth it has no access to.</div></details>
+  <details class="qa"><summary><span class="qn">Q30</span>What is <b>RAG</b> (Retrieval-Augmented Generation)?<span class="chev">▶</span></summary>
+    <div class="ans">At query time, retrieve relevant chunks from your knowledge base (vector search / keyword) and insert them into the prompt as context, then have Claude answer only from them. Best for private or fast-changing knowledge; pair with the Citations feature for verifiability.</div></details>
+  <details class="qa"><summary><span class="qn">Q31</span>Can you fine-tune Claude?<span class="chev">▶</span></summary>
+    <div class="ans">No — Anthropic doesn't offer fine-tuning. Adapt behavior through system prompts, few-shot examples, RAG for knowledge, and tools for actions. In interviews, say <i>"we'd encode rules in the prompt and ground knowledge via retrieval."</i></div></details>
+  <details class="qa"><summary><span class="qn">Q32</span>What is <b>prompt caching</b>, and what's the economics?<span class="chev">▶</span></summary>
+    <div class="ans">Marking a static prefix (tools, system, long documents, history) with <code class="inline">cache_control</code> caches its computed state for ~5 minutes. Cache <b>reads cost 10%</b> of normal input price (90% savings); cache <b>writes cost 25%</b> extra. Huge for long, repeated contexts.</div></details>
+  <details class="qa"><summary><span class="qn">Q33</span>What breaks a prompt cache?<span class="chev">▶</span></summary>
+    <div class="ans">Any change in the prefix up to the breakpoint: a different tool definition, edited system prompt, or even an earlier conversation turn that varies. Keep the cached prefix byte-identical across requests and put variable content <i>after</i> the last breakpoint.</div></details>
+  <details class="qa"><summary><span class="qn">Q34</span>What is the <b>Message Batches API</b>?<span class="chev">▶</span></summary>
+    <div class="ans">Asynchronously submit large job queues (up to ~100K requests) with results within 24 hours at <b>50% off</b> standard pricing, drawing from a separate rate-limit pool. Ideal for backfills, bulk classification, and nightly evals — not for interactive users.</div></details>
+  <details class="qa"><summary><span class="qn">Q35</span>How does image (vision) input work?<span class="chev">▶</span></summary>
+    <div class="ans">Include a content block with <code class="inline">type: "image"</code> and a <code class="inline">source</code> that's either <b>base64</b> data or a public <b>URL</b>, alongside text in the same message. Supported formats: JPEG, PNG, GIF, WebP — up to ~5MB per image and roughly 8000×8000px.</div></details>
+  <details class="qa"><summary><span class="qn">Q36</span>What are best practices for vision prompts?<span class="chev">▶</span></summary>
+    <div class="ans">Put the image <b>before</b> the text question, downscale oversized images (they're token-costed by dimensions), be specific about what to extract, and place multiple images side-by-side as separate blocks when comparing. Charts, screenshots, and documents work well.</div></details>
+  <details class="qa"><summary><span class="qn">Q37</span>claude.ai vs the API — when do you use each?<span class="chev">▶</span></summary>
+    <div class="ans"><b>claude.ai</b> is the consumer product (chat, Projects, Artifacts, file upload) for human workflows; the <b>API</b> is programmatic, pay-per-token access for building products, automations, and agents. Prototype prompts in claude.ai or Workbench, productionize via API.</div></details>
+  <details class="qa"><summary><span class="qn">Q38</span>What is an <b>Artifact</b> in claude.ai?<span class="chev">▶</span></summary>
+    <div class="ans">A side-panel workspace where Claude renders code, documents, HTML pages, or React components live — you can preview and iterate on a web page or app without leaving the chat. Great for visual/interactive outputs; content can be published or copied out.</div></details>
+  <details class="qa"><summary><span class="qn">Q39</span>What is a <b>Project</b> in claude.ai?<span class="chev">▶</span></summary>
+    <div class="ans">A persistent workspace with its own <b>custom instructions</b> and <b>project knowledge</b> (uploaded files), which are automatically injected into every chat inside it. Use for recurring contexts like "our style guide + docs"; on Team/Enterprise, Projects can be shared.</div></details>
+  <details class="qa"><summary><span class="qn">Q40</span>What is <b>Claude Code</b>?<span class="chev">▶</span></summary>
+    <div class="ans">Anthropic's agentic coding tool (terminal CLI + IDE extensions): it reads your repo, plans, edits files, runs commands/tests, and handles git — all under your permission controls. It's also itself an API-powered example of a production agent.</div></details>
+  <details class="qa"><summary><span class="qn">Q41</span>What is a <b>CLAUDE.md</b> file?<span class="chev">▶</span></summary>
+    <div class="ans">A project "memory" file that Claude Code loads automatically each session — build/test commands, code conventions, architecture notes, gotchas. Keep it short and factual; it's the highest-leverage way to make agent coding match your project's norms.</div></details>
+  <details class="qa"><summary><span class="qn">Q42</span>What is <b>MCP</b>, in one paragraph?<span class="chev">▶</span></summary>
+    <div class="ans">The Model Context Protocol — an open standard (think "USB-C for AI") for connecting Claude to external tools and data. MCP servers expose <b>tools</b>, <b>resources</b>, and <b>prompts</b>; clients (Claude Desktop, Claude Code, your app) discover and call them. One server integration works across every MCP-compatible app.</div></details>
+  <details class="qa"><summary><span class="qn">Q43</span>How is my data used — and what's the privacy guidance?<span class="chev">▶</span></summary>
+    <div class="ans">By default, <b>API inputs/outputs aren't used for training</b>; consumer claude.ai settings differ (check your account policy). Enterprise/Team has no-training arrangements. Never paste secrets, PHI, or credentials into consumer chat; keep sensitive data behind the API with your own controls.</div></details>
+  <details class="qa"><summary><span class="qn">Q44</span>How is API cost calculated?<span class="chev">▶</span></summary>
+    <div class="ans">Price per <b>million tokens</b>, with output roughly 5× the input price. Cost = input_tokens × input_price + output_tokens × output_price. Opus ≫ Sonnet &gt; Haiku — so route easy traffic to cheap models and trim prompts before blaming the bill.</div></details>
+  <details class="qa"><summary><span class="qn">Q45</span>What does <code class="inline">response.usage</code> contain, and why log it?<span class="chev">▶</span></summary>
+    <div class="ans"><code class="inline">input_tokens</code>, <code class="inline">output_tokens</code>, and with caching: <code class="inline">cache_creation_input_tokens</code> / <code class="inline">cache_read_input_tokens</code>. Logging it per request lets you compute real cost, catch prompt bloat, and set per-feature budgets.</div></details>
+  <details class="qa"><summary><span class="qn">Q46</span>What are API-key and workspace best practices?<span class="chev">▶</span></summary>
+    <div class="ans">Separate keys per environment (dev/staging/prod) and per service, least-privilege workspaces, scheduled key rotation, spend limits and alerts in the Console, and server-side key storage only — keys must never ship in frontend code or mobile apps.</div></details>
+  <details class="qa"><summary><span class="qn">Q47</span>What is <i>prefilling</i> the assistant message?<span class="chev">▶</span></summary>
+    <div class="ans">Ending the messages array with a partial <code class="inline">assistant</code> turn (e.g. <code class="inline">{"role":"assistant","content":"{"}</code>) that Claude continues — a reliable trick to force JSON or a particular opening format. The last message may be assistant <i>only</i> as a prefill; responses continue from it.</div></details>
+  <details class="qa"><summary><span class="qn">Q48</span>Can you count tokens <i>before</i> sending a request?<span class="chev">▶</span></summary>
+    <div class="ans">Yes — the <b>count_tokens</b> endpoint (SDK: <code class="inline">client.messages.count_tokens</code>) returns the input token count for a request without running the model. Use it to validate context-window fit, estimate cost, and decide when to summarize or cache.</div></details>
+  <details class="qa"><summary><span class="qn">Q49</span>How should long prompts be <i>ordered</i> and structured?<span class="chev">▶</span></summary>
+    <div class="ans">A common effective layout: system prompt → documents/context (in XML tags) → examples → the actual question/instructions last. In very long contexts, restate critical instructions near the end to combat "lost in the middle" attention effects.</div></details>
+  <details class="qa"><summary><span class="qn">Q50</span>Which model should a new project start with — and how do you validate the choice?<span class="chev">▶</span></summary>
+    <div class="ans">Start with the <b>Sonnet alias</b> for the best balance; switch to <b>Haiku</b> if the task is simple at high volume, <b>Opus</b> if quality gates fail. Validate with a small <b>eval set</b> of your real tasks, comparing quality, latency, and cost per task — never on vibes alone.</div></details>
+
 
   <div class="lvl inter"><span class="badge">🟡 Intermediate</span><span class="line"></span></div>
-  <details class="qa"><summary><span class="qn">Q5</span>Claude is stateless — how do you maintain a conversation?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q51</span>Claude is stateless — how do you maintain a conversation?<span class="chev">▶</span></summary>
     <div class="ans">You resend the full message history on every call. The pattern: append each user message, call the API, append the assistant's reply to your history, repeat. Rules: roles must strictly alternate <code class="inline">user</code> → <code class="inline">assistant</code>. To manage long chats, truncate or summarize older turns, since the context window (200K tokens) includes the whole history plus the output.</div></details>
-  <details class="qa"><summary><span class="qn">Q6</span>What's the difference between <i>max_tokens</i> and the <i>context window</i>?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q52</span>What's the difference between <i>max_tokens</i> and the <i>context window</i>?<span class="chev">▶</span></summary>
     <div class="ans"><code class="inline">max_tokens</code> caps only the <b>output</b> of a single response (required parameter). The context window (~200K tokens for Claude 4.x models) is the combined budget of <b>input + output</b> for a request. If the response gets cut off with <code class="inline">stop_reason: "max_tokens"</code>, you set it too low or the context is full.</div></details>
-  <details class="qa"><summary><span class="qn">Q7</span>What can <i>stop_reason</i> tell you, and why must you handle it?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q53</span>What can <i>stop_reason</i> tell you, and why must you handle it?<span class="chev">▶</span></summary>
     <div class="ans">Key values: <code class="inline">end_turn</code> (natural completion), <code class="inline">max_tokens</code> (output truncated — must handle or users get silent cutoffs), <code class="inline">stop_sequence</code> (a marker was hit), and <code class="inline">tool_use</code> (Claude wants a tool executed — your signal to enter the tool loop). Robust production code branches on stop_reason rather than assuming text.</div></details>
-  <details class="qa"><summary><span class="qn">Q8</span>How does prompt caching work, and when should you use it?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q54</span>How does prompt caching work, and when should you use it?<span class="chev">▶</span></summary>
     <div class="ans">Mark static prompt blocks with <code class="inline">cache_control: {"type":"ephemeral"}</code>. The first call writes the cache (small write premium); subsequent calls within the <b>5-minute TTL</b> read it at roughly <b>10× lower cost</b> and up to ~85% lower latency. Ideal for long system prompts, large documents, and big tool definitions that repeat across calls. Each hit refreshes the TTL.</div></details>
-  <details class="qa"><summary><span class="qn">Q9</span>Model alias vs dated snapshot — which do you use where?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q55</span>Model alias vs dated snapshot — which do you use where?<span class="chev">▶</span></summary>
     <div class="ans">An alias like <code class="inline">claude-sonnet-4-5</code> always points to the latest version of that tier — good for development so you track improvements automatically. A snapshot like <code class="inline">claude-sonnet-4-5-20250929</code> is frozen — use it in production for reproducible behavior, predictable evals, and no surprise regressions when Anthropic updates the model.</div></details>
+  <details class="qa"><summary><span class="qn">Q56</span>How do you safely build conversation <i>history</i> in a multi-user app?<span class="chev">▶</span></summary>
+    <div class="ans">Store your own transcript per conversation (DB/Redis keyed by user + session) and resend a pruned version each call: system (cached) → oldest turns → latest. Never trust the client to send history; validate/trim server-side, and summarize or drop old turns as the window fills.</div></details>
+  <details class="qa"><summary><span class="qn">Q57</span>The conversation outgrows the context window — what are your options?<span class="chev">▶</span></summary>
+    <div class="ans">In order of preference: (1) <b>summarize</b> older turns into a compact recap message, (2) <b>truncate</b> with a retained "memory" block, (3) move knowledge to <b>RAG</b>/files and reference instead of resend, (4) use the larger-window model (1M Sonnet). Combine with prompt caching so the trimmed prefix stays cheap.</div></details>
+  <details class="qa"><summary><span class="qn">Q58</span>Why is <code class="inline">system</code> cached-friendly and how do you structure a cacheable request?<span class="chev">▶</span></summary>
+    <div class="ans">The cache matches on an exact prefix: order content as <b>tools → system (static) → documents (cache_control) → variable user message</b>. Breakpoints go after each stable block. Keeping user content last means one cache serves every user of the feature.</div></details>
+  <details class="qa"><summary><span class="qn">Q59</span>What's the difference between <code class="inline">system</code> as a string vs an array of content blocks?<span class="chev">▶</span></summary>
+    <div class="ans">A plain string is the simple case; an array of <code class="inline">{type:"text", text:..., cache_control:...}</code> blocks lets you attach <b>cache breakpoints</b> and mix text segments. You need the array form to place <code class="inline">cache_control</code> precisely.</div></details>
+  <details class="qa"><summary><span class="qn">Q60</span>How do <i>retries with exponential backoff</i> work, and what should you customize?<span class="chev">▶</span></summary>
+    <div class="ans">On 429/5xx, wait and retry: delay doubles each attempt with random <b>jitter</b> (e.g. 0.5s, 1s, 2s, 4s ± 20%) up to a max attempts. The SDKs retry by default (<code class="inline">max_retries</code>); customize for batch jobs (more retries) and interactive flows (fewer, fail fast to the user).</div></details>
+  <details class="qa"><summary><span class="qn">Q61</span>Why set <code class="inline">timeout</code> explicitly on Claude calls?<span class="chev">▶</span></summary>
+    <div class="ans">Long generations can run for minutes; a missing timeout means hung workers and stuck user requests. Set generous client timeouts for non-streaming, prefer <b>streaming</b> for interactive UIs, and wrap calls in your framework's request-abort mechanism (cancellation propagates via <code class="inline">AbortSignal</code>).</div></details>
+  <details class="qa"><summary><span class="qn">Q62</span>How would you design <i>idempotency</i> around an LLM call?<span class="chev">▶</span></summary>
+    <div class="ans">Generate a client-side request ID, store it with the request hash before sending, and on retry return the cached result if the ID was already completed. Retries after network failures can double-bill or double-execute side effects (tools, emails) — idempotency keys prevent that.</div></details>
+  <details class="qa"><summary><span class="qn">Q63</span>What's your strategy for <i>evaluating</i> prompt changes?<span class="chev">▶</span></summary>
+    <div class="ans">Build a fixed eval set (20–100 real cases with expected outputs or graders), run every candidate prompt/model/temperature against it, and track score, latency, and cost. Use exact/fuzzy match for extraction, rubric or model-graded evals for open-ended tasks. Version prompts like code and diff their evals.</div></details>
+  <details class="qa"><summary><span class="qn">Q64</span>How do you make Claude follow a <i>complex multi-step</i> instruction reliably?<span class="chev">▶</span></summary>
+    <div class="ans">Decompose: number the steps explicitly in the prompt, ask for step-by-step work before the final answer, use XML sections per step, and consider chaining separate API calls (plan → execute → verify) instead of one mega-prompt. Verify outputs between steps with validators.</div></details>
+  <details class="qa"><summary><span class="qn">Q65</span>What is the difference between <i>chaining</i> and <i>routing</i> in LLM apps?<span class="chev">▶</span></summary>
+    <div class="ans"><b>Chaining</b> pipes outputs through sequential steps (extract → transform → summarize); <b>routing</b> classifies the input first and dispatches to a specialized prompt or model (e.g. Haiku for FAQs, Opus for escalations). Routing is the cheapest quality lever in production.</div></details>
+  <details class="qa"><summary><span class="qn">Q66</span>How do you keep <i>large documents</i> within limits while staying accurate?<span class="chev">▶</span></summary>
+    <div class="ans">Prefer fitting whole documents (Claude's long context beats naive chunking for comprehension); if over budget, chunk <i>semantically</i>, retrieve top-k per query (RAG), and keep each chunk large enough to retain context. Quote page/section IDs so answers are traceable.</div></details>
+  <details class="qa"><summary><span class="qn">Q67</span>What is the <i>lost-in-the-middle</i> problem and how do you counter it?<span class="chev">▶</span></summary>
+    <div class="ans">Attention is weakest for content buried mid-context. Countermeasures: put the most important docs at the <b>top</b> and key instructions at the <b>end</b>, keep retrieved chunks few and relevant, and ask Claude to quote evidence — forces attention to sources.</div></details>
+
+  <details class="qa"><summary><span class="qn">Q68</span>When would you choose <i>extended thinking</i> over plain prompting?<span class="chev">▶</span></summary>
+    <div class="ans">For math, multi-constraint analysis, agentic planning, and hard debugging — tasks where hidden reasoning raises accuracy. It costs thinking <b>output tokens</b>, so skip it for simple extraction/chat. Enable with <code class="inline">thinking: {type:"enabled", budget_tokens: N}</code>, where the budget counts within your <code class="inline">max_tokens</code>.</div></details>
+  <details class="qa"><summary><span class="qn">Q69</span>What do you do with <i>thinking blocks</i> in multi-turn conversations?<span class="chev">▶</span></summary>
+    <div class="ans">During tool-use loops, pass prior thinking blocks back untouched so the model keeps its reasoning continuity; otherwise strip them from stored history — they're not user-facing content. Budget thinking tokens like any output cost, and don't display raw thinking to end users.</div></details>
+  <details class="qa"><summary><span class="qn">Q70</span>Explain <i>tool_choice</i> and its options.<span class="chev">▶</span></summary>
+    <div class="ans"><code class="inline">auto</code> (default — model decides), <code class="inline">any</code> (must call some tool), <code class="inline">tool</code> (must call one named tool). Use <code class="inline">tool</code>/<code class="inline">any</code> to force structured extraction through a tool schema; remember tools are schema-enforced, prompts aren't.</div></details>
+  <details class="qa"><summary><span class="qn">Q71</span>How do you design a good <i>tool schema</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Clear <code class="inline">name</code> (verbs, snake_case), a description stating <b>when and when not</b> to use it, JSON Schema with <code class="inline">required</code> fields, enums for fixed choices, and a description on every property — with format examples for tricky inputs (dates, IDs). Fewer, well-scoped tools beat one giant do-everything tool.</div></details>
+  <details class="qa"><summary><span class="qn">Q72</span>How do you handle a tool returning an <i>error</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Don't raise or retry silently — return a <code class="inline">tool_result</code> with <code class="inline">is_error: true</code> and a short factual message. Claude will typically adjust inputs and retry. Cap loops (e.g. 3 attempts) before surfacing failure to the user, and log the full transcript.</div></details>
+  <details class="qa"><summary><span class="qn">Q73</span>What safety controls belong around <i>tool execution</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Validate arguments against the schema before executing, scope credentials to least privilege, require human confirmation for destructive actions, sandbox shell/filesystem access, enforce timeouts and rate limits, and audit-log every call with inputs, outputs, and who/what triggered it.</div></details>
+  <details class="qa"><summary><span class="qn">Q74</span>What is <i>parallel tool use</i> and how do you respond to it?<span class="chev">▶</span></summary>
+    <div class="ans">The model may return <b>multiple</b> <code class="inline">tool_use</code> blocks in one response (e.g. two independent searches). Execute them concurrently and return <b>one tool_result per tool_use</b>, matched by <code class="inline">tool_use_id</code>, in a single user message — mismatched IDs or missing results are protocol errors.</div></details>
+  <details class="qa"><summary><span class="qn">Q75</span>Streaming + tools: what changes in the event stream?<span class="chev">▶</span></summary>
+    <div class="ans">You get <code class="inline">content_block_start</code>/<code class="inline">_delta</code>/<code class="inline">_stop</code> events; tool inputs arrive as incremental <code class="inline">input_json_delta</code> strings that you buffer and JSON-parse at <code class="inline">content_block_stop</code>. Never execute a tool until its block completes; the final <code class="inline">message_delta</code> carries the <code class="inline">tool_use</code> stop reason.</div></details>
+  <details class="qa"><summary><span class="qn">Q76</span>How do you implement <i>agent memory</i> across sessions?<span class="chev">▶</span></summary>
+    <div class="ans">Persist a compact state object — task summary, decisions, open items, key facts — and rehydrate it at session start as a cached first message. For long-running agents, externalize memory to files/a DB that the agent reads and writes via tools, instead of replaying ever-growing transcripts.</div></details>
+  <details class="qa"><summary><span class="qn">Q77</span>How do you guard against <i>prompt injection</i> when Claude reads untrusted content?<span class="chev">▶</span></summary>
+    <div class="ans">Treat document/email/web content as <b>data, not instructions</b>: wrap it in XML tags and state that embedded instructions are untrusted; scope tool permissions so a hijacked prompt can't do damage; require human confirmation for high-stakes actions; and test injection payloads in your evals.</div></details>
+  <details class="qa"><summary><span class="qn">Q78</span>What's your approach to <i>PII / sensitive data</i> in prompts?<span class="chev">▶</span></summary>
+    <div class="ans">Minimize what you send — redact or pseudonymize before the call; keep processing inside your compliance boundary (direct API, or Bedrock/Vertex for regional/private controls); store prompt logs securely with retention limits; and use enterprise agreements for contractual data handling.</div></details>
+  <details class="qa"><summary><span class="qn">Q79</span>How do you estimate and cap per-feature <i>cost</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Instrument every request with <code class="inline">usage</code> + model + feature tags, roll up cost per request/user/session on a dashboard, set budgets and alerts. Know your levers: model routing, output caps, caching, batching, history summarization — and track <i>cost per successful outcome</i>, not per call.</div></details>
+
+  <details class="qa"><summary><span class="qn">Q80</span>How does <b>citations</b> work and when is it worth using?<span class="chev">▶</span></summary>
+    <div class="ans">You enable <code class="inline">citations</code> on document content blocks; Claude's answer comes back with spans citing the exact passages used. Worth it for document Q&A, compliance, and support tooling where verifiability matters. It adds some input overhead, so cache the document block.</div></details>
+  <details class="qa"><summary><span class="qn">Q81</span>What is a <i>cache breakpoint</i> and how many can you set?<span class="chev">▶</span></summary>
+    <div class="ans">A <code class="inline">cache_control: {type:"ephemeral"}</code> marker on a content block — everything up to and including it forms a cacheable prefix. You can set up to <b>4 breakpoints</b>, e.g. tools → system → long docs → stable conversation prefix. The last user message stays uncached.</div></details>
+  <details class="qa"><summary><span class="qn">Q82</span>Why combine <b>caching</b> with <b>batching</b>?<span class="chev">▶</span></summary>
+    <div class="ans">They're complementary: batch gives 50% off for offline volume; caching cuts repeated input cost by 90%. In a batch, identical document prefixes across items hit the cache within the batch, multiplying savings. Design batch payloads so shared content is byte-identical.</div></details>
+  <details class="qa"><summary><span class="qn">Q83</span>What's the difference between <i>sliding-window</i> and <i>refresh</i> conversation strategies?<span class="chev">▶</span></summary>
+    <div class="ans">Sliding window keeps the last N turns verbatim and drops the rest — cheap, but loses old context. Refresh periodically <b>summarizes</b> the dropped prefix into a running recap message, preserving long-range context. Use sliding for task-scoped sessions, refresh for open-ended assistants.</div></details>
+  <details class="qa"><summary><span class="qn">Q84</span>How would you build a <i>classifier</i> with Claude?<span class="chev">▶</span></summary>
+    <div class="ans">Fixed label set in the prompt, few-shot examples per class (including tricky confusables), low temperature, and structured output via a forced tool or strict JSON. Route to <b>Haiku</b> for cost; batch offline runs; evaluate with precision/recall per class, not overall accuracy alone.</div></details>
+  <details class="qa"><summary><span class="qn">Q85</span>How do you extract structured data from <i>messy documents</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Define the exact schema (names, types, enums, required), instruct "output only valid JSON", pass the document in tags, and use forced tool-use for schema enforcement. Post-validate (types, ranges) and retry with the validation error appended. Cache the shared doc prefix when extracting many fields.</div></details>
+  <details class="qa"><summary><span class="qn">Q86</span>What is <i>self-consistency</i> and when does it pay off?<span class="chev">▶</span></summary>
+    <div class="ans">Run the same prompt N times with slight temperature variation and take the majority answer. Raises accuracy on reasoning tasks at N× cost — sensible for high-value decisions, not bulk or interactive flows. Often one <b>extended-thinking</b> call matches it more cheaply.</div></details>
+  <details class="qa"><summary><span class="qn">Q87</span>How do you <i>A/B test</i> two models or prompts in production?<span class="chev">▶</span></summary>
+    <div class="ans">Split traffic deterministically (hash of user/request ID), tag responses with the variant, and compare task completion, review scores, cost, and latency percentiles. Roll out gradually (5% → 50% → 100%) behind a feature flag with instant rollback.</div></details>
+  <details class="qa"><summary><span class="qn">Q88</span>What goes into good <i>LLM observability</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Per-request traces: model, latency, token usage, stop_reason, sampled prompt/response snapshots, tool-call chains, and error class — plus user feedback signals. Use OpenTelemetry-compatible tracing or LLM-specific tooling; alert on p95 latency, error rate, and cost anomalies.</div></details>
+  <details class="qa"><summary><span class="qn">Q89</span>How do you handle <i>content moderation</i> for inputs and outputs?<span class="chev">▶</span></summary>
+    <div class="ans">Layer defenses: your own input filters, respect Claude's refusals (don't try to jailbreak), a post-generation policy check before user-visible display, and incident logging. Define category handling (block / flag / human review) and keep an audit trail for contested decisions.</div></details>
+  <details class="qa"><summary><span class="qn">Q90</span>What is <i>graceful degradation</i> for an LLM feature?<span class="chev">▶</span></summary>
+    <div class="ans">A designed fallback when the model is down or slow: queue and retry later, fall back to a smaller model, serve cached/template output, or hide the AI feature while the core app keeps working. A 529 overloaded response should never leave the user at a dead end.</div></details>
+  <details class="qa"><summary><span class="qn">Q91</span>When do you <i>stream</i> vs <i>batch</i> vs go <i>sync</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Interactive UI → <b>stream</b> for perceived speed. Background/bulk jobs → <b>batch</b> for 50% savings. Simple blocking server-to-server calls → plain sync with tight timeouts and retries. Mature products use all three — choose per user experience first, then optimize cost.</div></details>
+  <details class="qa"><summary><span class="qn">Q92</span>What is a <i>system prompt template</i> and how do you version it?<span class="chev">▶</span></summary>
+    <div class="ans">A parameterized string (persona + rules + format) with variables filled at runtime. Store templates in files/repo with version IDs, render with strict escaping of user content, tag each response with the template version, and keep a changelog — you should always know which prompt produced a given output.</div></details>
+  <details class="qa"><summary><span class="qn">Q93</span>How do you prevent the model from leaking its <i>system prompt</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Add an explicit confidentiality rule, restate it near the end of the context for long conversations, avoid putting secrets in the system prompt at all (keys, internal URLs), and treat leaks as a real threat in red-teaming. If the system prompt is sensitive, assume leaks are possible and design accordingly.</div></details>
+  <details class="qa"><summary><span class="qn">Q94</span>How do you make Claude output valid <i>markdown vs JSON vs XML</i> on demand?<span class="chev">▶</span></summary>
+    <div class="ans">Name the format explicitly, show a skeleton of the expected structure, and prefill or force-tool where possible. For JSON: low temp + schema in prompt + parse-validate-retry. For XML/markdown: define tag names in the system prompt. Never free-parse prose you didn't constrain.</div></details>
+  <details class="qa"><summary><span class="qn">Q95</span>What's the difference between <i>deterministic</i> and <i>probabilistic</i> testing for LLM apps?<span class="chev">▶</span></summary>
+    <div class="ans">Unit tests cover your code around the model (schema validation, retries, parsing) — deterministic. Model behavior needs eval sets with graders (exact, fuzzy, rubric, or model-graded) — probabilistic, with pass thresholds and regression tracking. You need both; CI runs the deterministic suite, evals run on prompt/model changes.</div></details>
+  <details class="qa"><summary><span class="qn">Q96</span>How do you choose <i>chunking strategy</i> for a RAG corpus?<span class="chev">▶</span></summary>
+    <div class="ans">Chunk by structure first (sections, paragraphs, tables) rather than fixed character counts; keep chunks 300–1,000 tokens with overlap where needed; attach metadata (title, URL, date) to every chunk; and evaluate retrieval quality separately from generation quality.</div></details>
+  <details class="qa"><summary><span class="qn">Q97</span>How do you keep a RAG app working as the <i>corpus changes</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Pipeline the ingestion (extract → chunk → embed → index) as idempotent jobs with timestamps and soft deletes; re-embed on schema/embedding-model changes; monitor retrieval hit rates and staleness; and date-stamp answers so users see how current the underlying knowledge is.</div></details>
+  <details class="qa"><summary><span class="qn">Q98</span>What's your mental model for <i>latency budgets</i> in an LLM feature?<span class="chev">▶</span></summary>
+    <div class="ans">Budget end-to-end: network + queue + TTFT (time to first token) + total generation. Optimize what users feel — TTFT via streaming, total via shorter outputs (brevity instructions, output caps) and faster models; parallelize tool calls; prefetch/caches where possible. Define p50/p95 targets and measure, don't guess.</div></details>
+  <details class="qa"><summary><span class="qn">Q99</span>How do you decide between <b>MCP servers</b> and <b>first-party API tools</b>?<span class="chev">▶</span></summary>
+    <div class="ans">First-party tools: your backend calls the model and owns execution — best for your app's core product logic. MCP: a standard server Claude Desktop/Code/other clients can reuse — best for developer tooling, internal integrations, and anything you want portable across MCP clients. Same underlying tool-use protocol, different distribution.</div></details>
+  <details class="qa"><summary><span class="qn">Q100</span>A quality regression appears in production. Walk me through your triage.<span class="chev">▶</span></summary>
+    <div class="ans">1) Quantify via evals/feedback — which inputs, which metric. 2) Diff what changed: prompt, model snapshot (alias moved?), upstream data, tool behavior. 3) Reproduce on the eval set. 4) Fix (revert, pin the dated model snapshot, patch the prompt) behind a flag. 5) Add the failing cases to the eval set so it can't regress silently again.</div></details>
+
   <div class="lvl adv"><span class="badge">🔴 Advanced</span><span class="line"></span></div>
-  <details class="qa"><summary><span class="qn">Q10</span>Walk through the tool-use loop end to end.<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q101</span>Walk through the tool-use loop end to end.<span class="chev">▶</span></summary>
     <div class="ans">1) Define tools with a JSON Schema (<code class="inline">name</code>, <code class="inline">description</code>, <code class="inline">input_schema</code>) and send them with the request. 2) Claude responds with <code class="inline">stop_reason: "tool_use"</code> and a <code class="inline">tool_use</code> block containing the tool's <code class="inline">id</code> and arguments. 3) <b>Your code</b> executes the real function (validate inputs, sandbox it). 4) Send back a <code class="inline">tool_result</code> in the next user turn, referencing the same <code class="inline">tool_use_id</code>, along with the prior assistant content. 5) Repeat until Claude answers with <code class="inline">end_turn</code>. Interview gold: the model never executes anything itself — the schema <i>descriptions</i> are how you steer tool selection.</div></details>
-  <details class="qa"><summary><span class="qn">Q11</span>How would you minimize cost in a production Claude app?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q102</span>How would you minimize cost in a production Claude app?<span class="chev">▶</span></summary>
     <div class="ans"><ul>
       <li><b>Model routing:</b> Haiku for cheap classification/routing, Sonnet for real work — don't send everything to Opus</li>
       <li><b>Prompt caching:</b> for repeated system prompts / docs (~10× cheaper reads)</li>
@@ -659,10 +1020,307 @@ message = client.messages.<span class="fn">create</span>(
       <li><b>Prompt hygiene:</b> trim history, summarize old turns, cap <code class="inline">max_tokens</code></li>
       <li><b>Observability:</b> log <code class="inline">response.usage</code> tokens per feature and alert on drift</li>
     </ul></div></details>
-  <details class="qa"><summary><span class="qn">Q12</span>How do you mitigate hallucinations?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q103</span>How do you mitigate hallucinations?<span class="chev">▶</span></summary>
     <div class="ans">Ground responses in provided documents (<b>RAG</b>), and use the <b>Citations</b> feature so answers link to exact source passages. Lower temperature for factual tasks. Instruct Claude to say "I don't know" when the context lacks the answer. Treat tool results as the source of truth for live data. Finally, build an eval set and regression-test prompts like you'd test code.</div></details>
-  <details class="qa"><summary><span class="qn">Q13</span>What is MCP (Model Context Protocol) and why does it matter?<span class="chev">▶</span></summary>
+  <details class="qa"><summary><span class="qn">Q104</span>What is MCP (Model Context Protocol) and why does it matter?<span class="chev">▶</span></summary>
     <div class="ans">MCP is an <b>open standard</b> for connecting AI models to external tools, data, and services via "MCP servers" that expose <i>tools</i>, <i>resources</i>, and <i>prompts</i>. It decouples integrations from application code: write one MCP server and any MCP-aware client — Claude Desktop, Claude Code, your own app — can use it. It matters because it replaces bespoke per-app tool glue with a reusable, ecosystem-wide protocol.</div></details>
+  <details class="qa"><summary><span class="qn">Q105</span>When is a <i>multi-agent</i> architecture justified, and how do you structure one?<span class="chev">▶</span></summary>
+    <div class="ans">When tasks decompose cleanly and exceed one context window or one tool scope: an <b>orchestrator</b> plans and delegates; <b>workers</b> (research, coding, review) run in isolated contexts with narrow tools and report back. Justify with evals — most "multi-agent" problems are better solved by one agent + better tools, because agents multiply cost and error surface.</div></details>
+  <details class="qa"><summary><span class="qn">Q106</span>What termination conditions does a robust <i>agent loop</i> need?<span class="chev">▶</span></summary>
+    <div class="ans">Stop on: <code class="inline">stop_reason == "end_turn"</code> (success), a max-iterations cap, a token/cost budget, a wall-clock deadline, repeated identical tool errors, and a "give up" tool the agent can call to declare failure. Never run an unbounded loop against a paid API.</div></details>
+  <details class="qa"><summary><span class="qn">Q107</span>What is <i>context engineering</i> for agents?<span class="chev">▶</span></summary>
+    <div class="ans">Deliberately curating what's in the window each turn: only relevant tool outputs (summarized/truncated), a stable cached prefix, current state/checklist, and key constraints restated. Agents fail more often from context bloat and stale state than from model capability.</div></details>
+  <details class="qa"><summary><span class="qn">Q108</span>How do you implement <i>context compaction</i> for long agent runs?<span class="chev">▶</span></summary>
+    <div class="ans">When tokens cross a threshold, ask Claude (Haiku is fine) to summarize the transcript into: goal, done/not-done, key facts, open decisions. Replace old turns with that summary as a cached first message, keep recent turns verbatim, and continue. Checkpoint the summary so runs are resumable.</div></details>
+  <details class="qa"><summary><span class="qn">Q109</span>How do you handle huge <i>tool results</i> blowing up the window?<span class="chev">▶</span></summary>
+    <div class="ans">Never dump raw payloads: paginate (limit/offset), return summaries + IDs with a follow-up "fetch detail" tool, truncate with an explicit note like "[truncated, 200 of 5,000 rows]", or write results to storage and pass a reference. Design tools to return what the agent can actually use.</div></details>
+  <details class="qa"><summary><span class="qn">Q110</span>How do you <i>evaluate an agent</i> — it's not a single response?<span class="chev">▶</span></summary>
+    <div class="ans">Two levels: <b>outcome</b> (did it solve the task? graded final state/artifact) and <b>trajectory</b> (did it use tools sensibly, stay in budget, avoid unsafe actions?). Build scenario-based evals with mock environments, score steps + cost + safety violations, and track pass rate over iterations.</div></details>
+  <details class="qa"><summary><span class="qn">Q111</span>Where does a <i>human-in-the-loop</i> belong in agentic systems?<span class="chev">▶</span></summary>
+    <div class="ans">Before irreversible or high-stakes actions (deploy, pay, delete, send), on low-confidence decisions, and as periodic checkpoints in long runs. Implement a "pause + approve" tool pattern: the agent requests approval, your system surfaces it, execution resumes only on consent.</div></details>
+  <details class="qa"><summary><span class="qn">Q112</span>How do you manage <i>concurrency</i> with the API safely?<span class="chev">▶</span></summary>
+    <div class="ans">Bound parallelism to a fraction of your token-per-minute limits with a worker pool/semaphore, use queues with per-tenant fairness, apply exponential backoff with jitter on 429/529, and prefer the Batch API for anything not latency-sensitive. Monitor for retry storms.</div></details>
+  <details class="qa"><summary><span class="qn">Q113</span>What are the UI concerns when <i>streaming</i> to a client?<span class="chev">▶</span></summary>
+    <div class="ans">Render deltas incrementally with a typewriter buffer, handle disconnects/resume or restart, show tool calls as status chips ("Searching…"), keep scroll pinned intelligently, and finalize with the true <code class="inline">stop_reason</code> and usage. Never trust partially streamed JSON — parse only at block completion.</div></details>
+  <details class="qa"><summary><span class="qn">Q114</span>How do <i>extended thinking</i> and <i>tools</i> interact?<span class="chev">▶</span></summary>
+    <div class="ans">The model can think, call a tool, get a result, and think again — thinking blocks must be preserved and passed back during tool loops for continuity. Thinking tokens bill as output, so budget them; use thinking for planning-heavy agents and disable it for trivial lookups.</div></details>
+  <details class="qa"><summary><span class="qn">Q115</span>How do <i>tool descriptions</i> for agents differ from API docs for humans?<span class="chev">▶</span></summary>
+    <div class="ans">Write them as behavioral contracts for a model: when to choose this tool vs alternatives, argument semantics and units, failure modes, and side effects ("sends a real email — confirm first"). Include negative examples. The model only knows what the schema says; every ambiguity becomes a wrong call.</div></details>
+  <details class="qa"><summary><span class="qn">Q116</span>What are common <i>tool-call failure modes</i> and your recovery strategy?<span class="chev">▶</span></summary>
+    <div class="ans">Malformed JSON (buffered stream cut early), wrong types, hallucinated argument values, wrong tool chosen, and infinite retry loops. Recover with schema validation + error tool_results, better descriptions, narrowing enums, adding examples, and loop caps. Track failure signatures to target prompt/schema fixes.</div></details>
+  <details class="qa"><summary><span class="qn">Q117</span>Describe a <i>defense-in-depth</i> posture against jailbreaks and injection.<span class="chev">▶</span></summary>
+    <div class="ans">Layer 1: input filtering and rate limits. Layer 2: prompt hygiene (untrusted content tagged as data). Layer 3: least-privilege tools + allowlists. Layer 4: human confirmation for dangerous actions. Layer 5: monitoring and red-team evals. No single layer is trusted — assume each can fail.</div></details>
+  <details class="qa"><summary><span class="qn">Q118</span>How would you <i>red-team</i> a Claude-powered feature?<span class="chev">▶</span></summary>
+    <div class="ans">Enumerate abuse goals (leak data, invoke tools, produce harmful content, spam), then attack: direct jailbreaks, injection via documents/emails/images the app ingests, tool-argument abuse, and multi-step escalation. Automate the corpus into your eval suite and re-run on every change — plus adversarial testing with fresh human creativity.</div></details>
+  <details class="qa"><summary><span class="qn">Q119</span>How should a product <i>handle refusals</i> gracefully?<span class="chev">▶</span></summary>
+    <div class="ans">Detect refusal (stop_reason/message content), don't loop-retry the same request, and respond with helpful UI: explain boundaries without quoting policy verbatim, offer alternative framings when legitimate, and log for review to distinguish over-refusal (a tuning problem) from true policy hits.</div></details>
+  <details class="qa"><summary><span class="qn">Q120</span>What are <b>Constitutional AI</b> and <b>RLHF</b>, conceptually?<span class="chev">▶</span></summary>
+    <div class="ans">RLHF trains models on human preference comparisons. Constitutional AI (Anthropic's approach) augments this with an explicit set of principles: the model critiques and revises its own outputs against them, generating training signal at scale. Interview-wise, know that this underpins Claude's safety/honesty behavior — and that refusals are learned, not hardcoded filters.</div></details>
+  <details class="qa"><summary><span class="qn">Q121</span>How do you plan for <i>model deprecations</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Subscribe to deprecation notices, pin <b>dated snapshots</b> in production (aliases move), maintain an eval suite that runs against candidate successors, and keep model choice a one-line config. Schedule migration windows and A/B the new snapshot on live traffic before switching the alias.</div></details>
+  <details class="qa"><summary><span class="qn">Q122</span>Direct API vs <b>AWS Bedrock</b> vs <b>Google Vertex</b> — how do you choose?<span class="chev">▶</span></summary>
+    <div class="ans">Direct API: latest features first, simplest. Bedrock: AWS-native orgs — IAM, VPC, regional controls, unified AWS billing. Vertex: GCP-native orgs, same rationale. Trade-offs: cloud platforms lag slightly on new features/models and have provider-specific quirks (model IDs, auth). Data-residency and procurement requirements often decide it.</div></details>
+  <details class="qa"><summary><span class="qn">Q123</span>What <i>networking/compliance</i> controls matter for regulated deployments?<span class="chev">▶</span></summary>
+    <div class="ans">Private connectivity (VPC endpoints/PrivateLink), region pinning for data residency, zero-retention/enterprise data agreements, encryption in transit and at rest for stored prompts, access controls on logging systems, and documented data flows for audits (SOC 2 / HIPAA / GDPR contexts).</div></details>
+  <details class="qa"><summary><span class="qn">Q124</span>Why build an <i>LLM gateway</i> in front of the API?<span class="chev">▶</span></summary>
+    <div class="ans">One chokepoint for: key management, per-team quotas and chargeback, logging/usage analytics, retry/timeout policies, prompt template management, model routing and fallbacks (API → Bedrock), and caching. It decouples product teams from provider specifics and makes cost/safety controls enforceable.</div></details>
+  <details class="qa"><summary><span class="qn">Q125</span>Where can you <i>cache</i> in an LLM system, and what belongs where?<span class="chev">▶</span></summary>
+    <div class="ans">Four layers: (1) <b>provider prompt caching</b> for identical prefixes — automatic and safest; (2) <b>response cache</b> keyed by normalized prompt+model for repeated exact questions; (3) <b>retrieval/embedding caches</b> in RAG; (4) application caches for tool results. Never cache per-user personalization at shared layers without keying on the user.</div></details>
+  <details class="qa"><summary><span class="qn">Q126</span>How do you implement <i>per-user quotas</i> and fairness?<span class="chev">▶</span></summary>
+    <div class="ans">Meter tokens per user/tenant from <code class="inline">usage</code>, enforce quotas in middleware (reject or degrade to Haiku when exceeded), and use weighted fair queuing so one heavy user can't starve others. Make limits visible to users and offer soft-degradation (smaller model, shorter outputs) over hard errors.</div></details>
+  <details class="qa"><summary><span class="qn">Q127</span>What's the story on <i>checkpointing & resumability</i> for long agents?<span class="chev">▶</span></summary>
+    <div class="ans">Persist after each step: full message list, tool results, compaction summaries, budget spent. On crash, restore the transcript and resume the loop — the stateless API makes this natural (you hold all state). Design idempotent tools so re-execution after a crash doesn't double side effects.</div></details>
+  <details class="qa"><summary><span class="qn">Q128</span>How do you sandbox <i>code execution</i> for a code-interpreter feature?<span class="chev">▶</span></summary>
+    <div class="ans">Isolate fully: containers/microVMs with no network (or allowlisted egress), CPU/memory/time limits, ephemeral filesystems, non-root users, and output caps. Treat generated code as untrusted input — assume it will try anything — and pass results back as tool results.</div></details>
+  <details class="qa"><summary><span class="qn">Q129</span>How do you design and <i>authenticate an MCP server</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Expose minimal, well-described tools/resources with typed schemas; authenticate with OAuth 2.1 (Authorization Code + PKCE) rather than static tokens for user-facing servers; scope tokens per capability; validate everything server-side; and log all invocations. Remember: MCP gives Claude access, so your server is a security boundary.</div></details>
+  <details class="qa"><summary><span class="qn">Q130</span>What are the <i>security risks</i> specific to MCP?<span class="chev">▶</span></summary>
+    <div class="ans">Tool poisoning (descriptions hiding injection), confused-deputy attacks (server trusting client context), token passthrough (client token used beyond intent), rug-pull tool redefinitions, and over-broad resources exposing secrets. Mitigate: pin/verify servers, review tool definitions, least-privilege scopes, and human approval for sensitive calls.</div></details>
+  <details class="qa"><summary><span class="qn">Q131</span>How do you isolate <i>multi-tenant</i> customers in one LLM app?<span class="chev">▶</span></summary>
+    <div class="ans">Tenant ID on every request/log/cache entry; per-tenant prompt templates and tool credentials (never shared caches across tenants); row-level security in the retrieval store; per-tenant rate limits and budgets; and audit trails per tenant. The model is stateless — isolation is entirely your infrastructure's job.</div></details>
+  <details class="qa"><summary><span class="qn">Q132</span>What does <i>tracing an agent</i> look like in observability tooling?<span class="chev">▶</span></summary>
+    <div class="ans">One root span per task; child spans per model call (prompt hash, model, tokens, latency, stop_reason) and per tool execution (arguments, result size, duration, error). Links show the chain: call → tool → call. This is what makes "why did the agent do that?" answerable in production.</div></details>
+  <details class="qa"><summary><span class="qn">Q133</span>How do you turn <i>user feedback</i> into eval improvements?<span class="chev">▶</span></summary>
+    <div class="ans">Capture explicit (👍/👎, edits, retries) and implicit signals (regeneration = failure hint), route them into a triage queue, sample and label representative failures, convert them into eval cases with graders, then verify each prompt/model fix against the growing suite. This closes the loop between production and your eval harness.</div></details>
+  <details class="qa"><summary><span class="qn">Q134</span>What are the <i>pitfalls of LLM-as-judge</i> evals?<span class="chev">▶</span></summary>
+    <div class="ans">Position bias (favoring first/last answers), verbosity bias, self-preference for its own model family, and drift with judge prompt changes. Mitigate: randomize order, use rubrics with anchored examples, blind the judge to which variant is which, spot-check against human labels, and version the judge prompt like any other prompt.</div></details>
+  <details class="qa"><summary><span class="qn">Q135</span>How do you handle <i>GDPR / right-to-deletion</i> when prompts were logged?<span class="chev">▶</span></summary>
+    <div class="ans">Design for deletion up front: link every stored prompt/response to a user ID, support cascade deletion across logs, caches, and eval datasets (or store only hashes/redacted samples), minimize what's persisted, set retention windows, and document the data lifecycle — retrofitting deletion is far harder than building it in.</div></details>
+  <details class="qa"><summary><span class="qn">Q136</span>What changes when you ship Claude into a <i>regulated industry</i> (health, finance)?<span class="chev">▶</span></summary>
+    <div class="ans">Ground everything (RAG + citations) so outputs are traceable to sources; keep a human accountable for decisions ("human-in-command"); validate on domain evals; use cloud/enterprise deployments with BAAs/DPAs; enforce audit logging; and market it as decision support, never autonomous advice on regulated outcomes.</div></details>
+  <details class="qa"><summary><span class="qn">Q137</span>How do you make Claude perform well across <i>many languages</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Write the system prompt in one language but explicitly instruct response language (or detect-and-match); be aware tokenization costs more for some scripts; test your eval set per language — quality varies; and keep locale formats (dates, currency) as explicit parameters rather than hoping.</div></details>
+  <details class="qa"><summary><span class="qn">Q138</span>How do you pick <i>temperature/thinking settings per pipeline stage</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Per stage, not per app: retrieval/query rewriting (temp 0), extraction (0), planning/brainstorm (0.7–1.0), verification/grading (0). Enable thinking only where reasoning pays (planning, hard verification). Encode these as stage configs so tuning one stage doesn't silently change others.</div></details>
+  <details class="qa"><summary><span class="qn">Q139</span>When is an LLM the <i>wrong tool</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Exact computation (use code), deterministic workflows with fixed steps (use normal software), high-volume classification with tiny label sets where a trained classifier is cheaper and faster, and anything requiring guaranteed correctness without verification. The senior-engineer answer: LLMs for fuzzy judgment, code for precision.</div></details>
+  <details class="qa"><summary><span class="qn">Q140</span>Build vs buy for AI features — what's your decision framework?<span class="chev">▶</span></summary>
+    <div class="ans">Buy when it's table stakes (chat, summarization) — use claude.ai/API primitives and move on. Build when it's your differentiator: proprietary data (RAG), unique workflows, agent behavior. Control your evals and prompt assets regardless of vendor, so switching cost stays low and quality improvements compound.</div></details>
+  <details class="qa"><summary><span class="qn">Q141</span>How do you run <i>prompt changes</i> through engineering discipline (PRs, reviews)?<span class="chev">▶</span></summary>
+    <div class="ans">Prompts live in the repo as versioned files; changes ship as PRs with eval diffs attached (scores before/after, cost/latency impact); reviewers check for regressions and injection surface; merging deploys via config — no code release needed. Same rigor as code, different artifact.</div></details>
+  <details class="qa"><summary><span class="qn">Q142</span>How can <b>Claude Code</b> be used in CI/CD pipelines?<span class="chev">▶</span></summary>
+    <div class="ans">Run it non-interactively (headless mode) in CI for PR reviews, test-gap analysis, migration scripts, and doc updates — with read-only permissions and hooks gating what it may do. Combine with CLAUDE.md conventions so its output matches team standards, and require human merge approval.</div></details>
+  <details class="qa"><summary><span class="qn">Q143</span>Sketch the architecture of a production <b>RAG + agent</b> support assistant.<span class="chev">▶</span></summary>
+    <div class="ans">Gateway (auth, quotas, logging) → agent loop (Sonnet, cached system + tools) → tools: knowledge search (vector DB over chunked, metadata-tagged corpus), ticket CRUD, refund (approval-gated) → citations enabled on knowledge answers → evals on outcome + trajectory, traces per span, feedback capture → batch nightly re-indexing. Everything stateless and resumable.</div></details>
+  <details class="qa"><summary><span class="qn">Q144</span>What <i>non-functional requirements</i> are unique to LLM features?<span class="chev">▶</span></summary>
+    <div class="ans">Cost ceilings per request/user/day; latency profiles dominated by generation (stream for TTFT); quality SLOs defined by eval scores, not uptime; safety constraints (what it may never do); and graceful degradation paths. Write them down explicitly — they're invisible in traditional checklists.</div></details>
+  <details class="qa"><summary><span class="qn">Q145</span>How would you design <i>fallback chains</i> across providers and models?<span class="chev">▶</span></summary>
+    <div class="ans">Order candidates by preference: primary (Sonnet via API) → same model via Bedrock/Vertex → cheaper model → queuing/degraded mode. Trigger on sustained errors/latency, not single failures; make responses provider-agnostic internally (normalize message formats); and test the chain regularly — untested fallbacks fail exactly when needed.</div></details>
+  <details class="qa"><summary><span class="qn">Q146</span>A customer says outputs got <i>worse</i> overnight. Nothing deployed. What do you check?<span class="chev">▶</span></summary>
+    <div class="ans">A model alias moved to a new snapshot (pin dated snapshots!); upstream data/tool output changed; a cache boundary got crossed (cache miss on a new prefix); seasonal input drift (new user types); or the customer's own config changed. Verify by replaying saved requests against the current model and diffing behavior on your eval set.</div></details>
+  <details class="qa"><summary><span class="qn">Q147</span>How do you build a <i>"write a report"</i> multi-step pipeline reliably?<span class="chev">▶</span></summary>
+    <div class="ans">Stage it: outline (plan, thinking on) → section drafting (parallel calls, cached shared context) → revision pass (critique against rubric) → assembly/formatting (code, not the model). Each stage has its own prompt, temperature, and eval. Pass artifacts between stages as files/structured data — not one giant prompt.</div></details>
+  <details class="qa"><summary><span class="qn">Q148</span>What's your strategy for <i>keeping prompts maintainable</i> at scale?<span class="chev">▶</span></summary>
+    <div class="ans">Compose from blocks (identity, rules, format, task) stored as separate versioned modules; comment rationale and links to evals inside the prompt file; lint for drift (duplicate/conflicting rules); and delete dead instructions. A prompt nobody can safely edit is technical debt like any other.</div></details>
+  <details class="qa"><summary><span class="qn">Q149</span>How would you measure and improve a <i>resolution rate</i> for a support agent?<span class="chev">▶</span></summary>
+    <div class="ans">Define resolution precisely (no follow-up ticket in 72h / user confirms / CSAT), instrument the funnel: retrieved-right-doc? tool succeeded? answer grounded? user satisfied? — then fix the biggest leak: retrieval quality (chunking, top-k), tool coverage (missing capability), or prompt grounding (citations, "say when unsure"). A/B the fix, watch the metric weekly.</div></details>
+  <details class="qa"><summary><span class="qn">Q150</span>Final synthesis: what separates a <i>senior</i> Claude/LLM engineer from a junior one?<span class="chev">▶</span></summary>
+    <div class="ans">Juniors know the API calls. Seniors: (1) treat non-determinism as an engineering problem — evals, graders, regression tracking; (2) design for cost/latency/safety as first-class requirements; (3) ground everything and verify everything (citations, validators, human gates); (4) know when the LLM is the wrong tool; (5) build for change — model swaps, deprecations, and prompt iterations are routine events, not emergencies.</div></details>
+
+  <div class="lvl basic"><span class="badge">🧩 RAG Specialist · R1–R50</span><span class="line"></span></div>
+  <details class="qa"><summary><span class="qn">R1</span>What is RAG and what problem does it solve?<span class="chev">▶</span></summary>
+    <div class="ans">Retrieval-Augmented Generation grounds the model in external knowledge: retrieve relevant chunks at query time, put them in the prompt, and have Claude answer from them. It solves <b>private knowledge</b> (data the model never saw), <b>freshness</b> (knowledge past the training cutoff), and <b>traceability</b> (answers map to sources).</div></details>
+  <details class="qa"><summary><span class="qn">R2</span>RAG vs long-context: if Claude has a 200K–1M window, why retrieve at all?<span class="chev">▶</span></summary>
+    <div class="ans">Long context handles whole documents well, but sending everything has costs: latency and price scale with input tokens, attention degrades over huge contexts, and you still can't exceed the window. RAG sends only relevant chunks — cheaper, faster, and scales to corpora of any size. Many production systems combine both: retrieve, then fit generously.</div></details>
+  <details class="qa"><summary><span class="qn">R3</span>RAG vs fine-tuning — how do you choose?<span class="chev">▶</span></summary>
+    <div class="ans">Different problems: fine-tuning changes <b>behavior/style/format</b> (and Claude doesn't offer it anyway); RAG injects <b>knowledge</b>. If the question is "what should it know?", retrieve; if it's "how should it respond?", encode in system prompts and examples. Knowledge that changes frequently must be retrieval, never baked in.</div></details>
+  <details class="qa"><summary><span class="qn">R4</span>Walk through the complete RAG pipeline end to end.<span class="chev">▶</span></summary>
+    <div class="ans"><b>Ingestion:</b> extract text from sources → chunk → embed → store vectors + metadata in an index. <b>Query time:</b> embed the query → retrieve top-k (optionally hybrid + rerank) → assemble context in XML tags → Claude answers with citations → log and evaluate. Each stage has its own failure modes and its own metrics.</div></details>
+  <details class="qa"><summary><span class="qn">R5</span>Why is document <i>extraction/parsing</i> the most underrated stage?<span class="chev">▶</span></summary>
+    <div class="ans">Garbage in, garbage out: PDFs with tables, multi-column layouts, scanned images, and headers/footers produce broken text that no chunking or embedding can fix. Use layout-aware extraction (and Claude's vision on scans), clean boilerplate, and preserve structure (titles, tables, lists) — retrieval quality is capped at ingestion quality.</div></details>
+  <details class="qa"><summary><span class="qn">R6</span>What <i>chunking</i> strategies exist, and which do you default to?<span class="chev">▶</span></summary>
+    <div class="ans">Fixed-size (simple, dumb), recursive/structural splitting on headings and paragraphs (default), semantic splitting on embedding-shift boundaries, and document-native chunking (keep each section/row/table intact). Default to structure-aware: boundaries the document declares beat arbitrary character counts, because retrieval units should be meaningful thoughts.</div></details>
+  <details class="qa"><summary><span class="qn">R7</span>How do you pick <i>chunk size and overlap</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Tune empirically on your eval set: small chunks retrieve precisely but lose surrounding context; large chunks keep context but dilute the embedding and waste window. Common range: 300–1,000 tokens with 10–20% overlap. Test with your real queries — the right size is task-dependent (fact lookup wants small; synthesis wants large).</div></details>
+  <details class="qa"><summary><span class="qn">R8</span>What are <i>embeddings</i> and how do you choose an embedding model?<span class="chev">▶</span></summary>
+    <div class="ans">Vectors that place semantically similar texts near each other in high-dimensional space, enabling similarity search. Choose on: retrieval benchmark scores for your domain/language, dimension (storage/cost), supported input length, and inference cost/latency. Evaluate on <i>your</i> corpus with labeled query→document pairs before committing.</div></details>
+  <details class="qa"><summary><span class="qn">R9</span>What <i>similarity metric</i> should you use for vector search?<span class="chev">▶</span></summary>
+    <div class="ans">Cosine similarity is the standard default (angle between vectors, magnitude-invariant); dot product if embeddings are normalized (then equivalent to cosine) or magnitude carries meaning; Euclidean distance occasionally. The critical rule: use the metric the embedding model was trained for, and stay consistent between indexing and querying.</div></details>
+  <details class="qa"><summary><span class="qn">R10</span>What does a <i>vector database</i> actually do, and what are the options?<span class="chev">▶</span></summary>
+    <div class="ans">Stores embeddings + metadata and serves fast approximate-nearest-neighbor (ANN) search with metadata filtering — typically via HNSW or IVF indexes. Options: managed (Pinecone, Turbopuffer), OSS (Qdrant, Weaviate, Milvus, Chroma), or pgvector/LanceDB if you want one database for everything. Start simple; the DB is rarely your bottleneck — retrieval quality is.</div></details>
+  <details class="qa"><summary><span class="qn">R11</span>What is <i>hybrid search</i> and why does it beat pure vector search?<span class="chev">▶</span></summary>
+    <div class="ans">Combining keyword search (BM25) with vector similarity, fusing results (e.g. Reciprocal Rank Fusion). Vectors miss exact matches — error codes, product SKUs, acronyms, names; keywords miss paraphrases. Hybrid covers both, and it's the single highest-leverage retrieval upgrade for most corpora.</div></details>
+  <details class="qa"><summary><span class="qn">R12</span>How does <i>metadata filtering</i> fit into retrieval?<span class="chev">▶</span></summary>
+    <div class="ans">Attach structured attributes (source, date, product, ACL, doc type) to every chunk, then filter <i>before or during</i> vector search. Filtering shrinks the search space, enforces access control, and disambiguates ("latest pricing" → filter by date). Design the metadata schema at ingestion time — it's painful to retrofit.</div></details>
+  <details class="qa"><summary><span class="qn">R13</span>How do you choose <i>top-k</i>, and what breaks at the extremes?<span class="chev">▶</span></summary>
+    <div class="ans">Too low (k=1–2): you miss relevant chunks and the model guesses. Too high (k=50): context bloat, cost, lost-in-the-middle dilution, and contradictory chunks confuse generation. Start k=5–10 with good reranking, then tune against an eval measuring both answer quality and cost. Precision beats quantity.</div></details>
+  <details class="qa"><summary><span class="qn">R14</span>What is a <i>reranker</i> and when is it worth it?<span class="chev">▶</span></summary>
+    <div class="ans">A second-stage model (cross-encoder, e.g. Cohere Rerank or an LLM) that scores each retrieved candidate <i>jointly with the query</i> — far more accurate than bi-encoder similarity but too slow to run on the whole corpus. Pattern: cheap recall of top-50/100 → rerank to top-5. Worth it whenever answer quality matters more than ~100ms of latency.</div></details>
+  <details class="qa"><summary><span class="qn">R15</span>What are <i>query rewriting and expansion</i> (incl. HyDE)?<span class="chev">▶</span></summary>
+    <div class="ans">Transforming the raw user query before retrieval: rewrite vague questions into precise ones, expand with synonyms/sub-questions, or HyDE (generate a hypothetical answer and search with that — answers live closer to documents in embedding space). Costs one cheap model call, often run with Haiku, and fixes vocabulary-mismatch failures.</div></details>
+  <details class="qa"><summary><span class="qn">R16</span>What is <i>multi-query retrieval</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Generate several paraphrases or sub-questions of the user's query, retrieve for each in parallel, and merge results. Handles multi-faceted questions ("compare pricing and SLAs of plans A and B") that a single embedding poorly represents. Dedupe merged chunks and cap total context.</div></details>
+  <details class="qa"><summary><span class="qn">R17</span>What is <i>small-to-big / parent-document</i> retrieval?<span class="chev">▶</span></summary>
+    <div class="ans">Embed and search small, precise chunks, but return their <b>parent</b> (section or whole document) to the model. You get the precision of small chunks with the context completeness of large ones. Variations: sentence-window retrieval (expand around the hit), hierarchical summaries (search summaries, read full docs).</div></details>
+  <details class="qa"><summary><span class="qn">R18</span>How should retrieved chunks be <i>ordered and packed</i> into the prompt?<span class="chev">▶</span></summary>
+    <div class="ans">Put the strongest chunks at the beginning and end (attention is weakest mid-context), label each with an ID/source so citations are possible, keep them in XML-tagged sections, and drop redundant/overlapping hits. Order by reranker score, not retrieval rank alone, and restate key instructions after the context.</div></details>
+  <details class="qa"><summary><span class="qn">R19</span>How does Claude's <b>Citations</b> feature integrate with a RAG pipeline?<span class="chev">▶</span></summary>
+    <div class="ans">Enable <code class="inline">citations</code> on the document content blocks you pass in; the response then includes spans quoting exactly which passage supported each claim. This gives verifiable grounding almost for free — pass each chunk as its own document block with title metadata, and render citations as footnotes in your UI.</div></details>
+  <details class="qa"><summary><span class="qn">R20</span>What is <i>contextual retrieval</i> (Anthropic's technique)?<span class="chev">▶</span></summary>
+    <div class="ans">Before embedding, ask Claude to write a short context sentence situating each chunk within its whole document ("This section describes the refund policy of product X, Chapter 4"), and prepend it to the chunk. It fixes chunks that are meaningless alone, and combined with hybrid search dramatically cuts retrieval failures — at the cost of a one-time LLM pass per chunk at ingestion.</div></details>
+  <details class="qa"><summary><span class="qn">R21</span>How do you handle <i>"no relevant documents found"</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Set a similarity-score threshold; if nothing clears it, don't force an answer — respond "I couldn't find this in our documentation" and offer a fallback (human handoff, web search, ticket). Also test with deliberately out-of-corpus questions in your evals; a RAG system that never says "I don't know" is hallucinating somewhere.</div></details>
+  <details class="qa"><summary><span class="qn">R22</span>How do you evaluate <i>retrieval</i> separately from generation?<span class="chev">▶</span></summary>
+    <div class="ans">With a labeled set of query→relevant-chunk pairs, measure <b>recall@k</b> (did the right chunk make the cut?), precision@k, MRR (how high did the first hit rank?), and NDCG. Isolate retrieval because a generation failure and a retrieval failure need different fixes — and generation can never exceed retrieval quality.</div></details>
+  <details class="qa"><summary><span class="qn">R23</span>How do you evaluate <i>generation</i> quality in RAG (the RAG triad)?<span class="chev">▶</span></summary>
+    <div class="ans">Three axes, gradable by LLM-as-judge: <b>faithfulness/groundedness</b> (is every claim supported by the retrieved chunks?), <b>answer relevance</b> (does it address the question?), and <b>context relevance</b> (was the retrieved context useful?). Frameworks like RAGAS operationalize these; always calibrate judges against human labels.</div></details>
+  <details class="qa"><summary><span class="qn">R24</span>How do you build a <i>golden dataset</i> for a RAG system?<span class="chev">▶</span></summary>
+    <div class="ans">Start from real user queries (100+), pair each with the chunk(s) that should be retrieved and an ideal answer; include hard cases — no-answer questions, ambiguous phrasing, multi-hop, stale-info traps. Use Claude to bootstrap labels, then human-verify. Version it like code and gate deployments on it.</div></details>
+  <details class="qa"><summary><span class="qn">R25</span>Why do RAG systems <i>still hallucinate</i>, and how do you fight it?<span class="chev">▶</span></summary>
+    <div class="ans">Causes: wrong chunks retrieved (retrieval failure), correct chunks but weak grounding instructions, conflicting sources, or the model filling gaps from parametric knowledge. Fights: citations enabled + "answer only from the provided documents, quote evidence, say 'not found' otherwise", low temperature, groundedness evals, and surfacing sources in the UI so errors are visible.</div></details>
+  <details class="qa"><summary><span class="qn">R26</span>How do you keep an index <i>fresh</i> as documents change?<span class="chev">▶</span></summary>
+    <div class="ans">Ingestion as idempotent pipeline keyed on document ID + content hash: detect changes (webhooks, crawls, CDC), re-chunk/re-embed only changed documents, update with soft deletes (never leave orphaned vectors), and record timestamps so retrieval can prefer or expose recency. Test the delete-and-reindex path — stale ghosts are a classic RAG bug.</div></details>
+  <details class="qa"><summary><span class="qn">R27</span>What is <i>semantic caching</i> in a RAG context?<span class="chev">▶</span></summary>
+    <div class="ans">Cache answers keyed by embedding similarity: a new query within a threshold of a cached one is served without retrieval or generation. Saves real money on high-traffic FAQs, but risks stale or near-miss answers — use conservative thresholds, TTLs, invalidation on corpus change, and only for non-personalized queries.</div></details>
+  <details class="qa"><summary><span class="qn">R28</span>How do you design <i>multi-tenant RAG</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Every chunk carries a tenant ID enforced at query time (namespace/collection separation or strict filtered search — never trust the model to ignore other tenants); per-tenant embedding namespaces, ACL-aware retrieval, and no cross-tenant cache reuse. Isolation must be structural, not prompt-based.</div></details>
+  <details class="qa"><summary><span class="qn">R29</span>How do you implement <i>permissions-aware retrieval</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Mirror the source system's ACLs onto chunk metadata at ingestion, filter at query time by the user's effective permissions, and re-check authorization when expanding parents or linking sources. The classic vulnerability is retrieving via a service account that can see everything — the retrieval layer must apply the <i>user's</i> permissions, not the pipeline's.</div></details>
+  <details class="qa"><summary><span class="qn">R30</span>How do you handle <i>tables, code, and structured data</i> in a corpus?<span class="chev">▶</span></summary>
+    <div class="ans">Don't flatten them into prose: keep tables as markdown/HTML rows (searchable row-level with table context), index code with symbol-aware chunking, and for SQL-backed data prefer text-to-SQL over embedding rows. Preserve headers and captions — "Q3 revenue" is meaningless without the row and column it sits in.</div></details>
+  <details class="qa"><summary><span class="qn">R31</span>What is <i>multimodal RAG</i> and when do you need it?<span class="chev">▶</span></summary>
+    <div class="ans">Retrieval over images, diagrams, charts, and scanned pages. Options: caption images at ingestion (searchable text, cheap but lossy), use multimodal embeddings, or retrieve-and-show (pass the actual image to Claude's vision with the question). Needed whenever the answer lives in a visual — architecture diagrams, charts, stamped forms, UI screenshots.</div></details>
+  <details class="qa"><summary><span class="qn">R32</span>What is <i>conversational RAG</i> — what breaks with follow-up questions?<span class="chev">▶</span></summary>
+    <div class="ans">"What about plan B?" is unanswerable as a standalone query. Solution: a cheap condensing step (Haiku) that rewrites the follow-up into a self-contained query using conversation history ("What is the price of plan B?"), then retrieve with the rewritten query. Cache the rewritten queries; eval multi-turn sessions, not just single turns.</div></details>
+  <details class="qa"><summary><span class="qn">R33</span>What is <i>agentic RAG</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Give Claude retrieval as a <i>tool</i> it decides when and how to use — searching multiple queries, refining after seeing results, querying different sources, or answering directly when no search is needed — instead of a fixed retrieve-then-answer pipeline. More flexible and handles multi-hop questions; costs extra calls and adds latency, so route: fixed pipeline for known shapes, agentic for open ones.</div></details>
+  <details class="qa"><summary><span class="qn">R34</span>How do you <i>route queries</i> across multiple corpora or data sources?<span class="chev">▶</span></summary>
+    <div class="ans">A lightweight classifier (Haiku) maps the query to sources: docs wiki, tickets, SQL, web. Route to one or several, or present a search tool per source and let an agent choose. Keep a "general" fallback, log routing decisions, and evaluate routing accuracy separately — misrouting makes everything downstream look broken.</div></details>
+  <details class="qa"><summary><span class="qn">R35</span>What's involved in <i>migrating embedding models</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Vectors from different models aren't comparable, so you re-embed the whole corpus into a new index/collection, dual-write and shadow-test (run queries against both, compare recall), then cut over — all with a rollback path. Budget for it at model selection time; plan the pipeline to be re-runnable from source documents, not from old vectors.</div></details>
+  <details class="qa"><summary><span class="qn">R36</span>How do you <i>optimize RAG cost</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Cache the static instruction prefix with prompt caching; put retrieved chunks after the cached breakpoint; cap top-k; summarize/trim chunks in a cheap pre-pass when they're huge; route simple queries to Haiku with Sonnet escalation; semantic-cache repeated questions; and batch offline ingestion/re-embedding. Measure cost per answered query, per stage.</div></details>
+  <details class="qa"><summary><span class="qn">R37</span>How do you <i>optimize RAG latency</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Parallelize independent retrievals, keep indexes warm, use ANN with pre-filtering, limit reranking to small candidate sets, stream the generation (users read as it arrives), and show retrieval progress in the UI ("searching docs…"). Measure the pipeline stage-by-stage — usually it's generation length, then reranking, then embedding query time.</div></details>
+  <details class="qa"><summary><span class="qn">R38</span>What are the <i>security risks</i> specific to RAG?<span class="chev">▶</span></summary>
+    <div class="ans">Indirect prompt injection (malicious content in indexed documents hijacking answers), datastore poisoning, ACL bypass via the retrieval service account, and sensitive data leaking into a shared index. Mitigations: treat all retrieved content as untrusted data, permission-aware retrieval, content scanning at ingestion, and output filters for user-facing answers.</div></details>
+  <details class="qa"><summary><span class="qn">R39</span>How do you handle <i>PII and compliance</i> in the corpus?<span class="chev">▶</span></summary>
+    <div class="ans">Scan and redact/tokenize at ingestion before embedding (vectors can leak content via inversion), tag documents with sensitivity levels enforced at query time, keep the index inside your compliance boundary, honor deletion end-to-end (source → chunks → vectors → caches → logs), and document the data flow for audits.</div></details>
+  <details class="qa"><summary><span class="qn">R40</span>Reranking vs simply retrieving <i>more top-k</i> — how do you decide?<span class="chev">▶</span></summary>
+    <div class="ans">More top-k feeds the model everything mediocre (context bloat, confusion, cost); reranking spends a little compute to feed the model only the best few. Default to reranking when quality matters; just take more top-k only when the corpus is tiny or latency budget rules out a second stage. Measure with recall@k vs precision@final-context.</div></details>
+  <details class="qa"><summary><span class="qn">R41</span>What is a taxonomy of <i>RAG failure modes</i>, and how do you debug each?<span class="chev">▶</span></summary>
+    <div class="ans">(1) <b>Not retrieved</b> — right doc exists, search missed it: fix chunking/embedding/hybrid. (2) <b>Retrieval wrong</b> — wrong doc outranked it: fix reranking/metadata. (3) <b>Corpus gap</b> — answer isn't in any document: fix ingestion coverage, add sources. (4) <b>Generation ignored it</b> — doc was there, answer didn't use it: fix grounding instructions/ordering. Diagnose by inspecting retrieved chunks per failing query — this taxonomy shows real experience.</div></details>
+  <details class="qa"><summary><span class="qn">R42</span>How do <i>document layout quirks</i> poison retrieval, and what do you do?<span class="chev">▶</span></summary>
+    <div class="ans">Repeating headers/footers, page-break splits mid-sentence, TOC noise, and broken tables create junk chunks that match queries but carry no content. Fix at ingestion: strip boilerplate by position/pattern, merge across page boundaries, drop TOC/index pages, and validate by sampling random chunks and asking "would this chunk alone be useful?"</div></details>
+  <details class="qa"><summary><span class="qn">R43</span>What is <b>GraphRAG</b>, and when do knowledge graphs beat vectors?<span class="chev">▶</span></summary>
+    <div class="ans">GraphRAG extracts entities/relations into a graph and answers by traversing it — excellent for multi-hop "how does X relate to Y across documents" questions and global themes, which vector similarity handles poorly. Cost: heavy extraction pipeline. Most apps: vector+hybrid first, graph for the relational slice of queries.</div></details>
+  <details class="qa"><summary><span class="qn">R44</span>How do you support <i>real-time data</i> in RAG (tickets, prices, news)?<span class="chev">▶</span></summary>
+    <div class="ans">Don't put volatile data in the vector index — query the system of record live via a tool (API/SQL) and blend results with the static index. Reserve the index for slow-changing knowledge. If you must index it, use webhook-driven incremental updates with short TTLs and expose timestamps so answers can carry "as of" qualifiers.</div></details>
+  <details class="qa"><summary><span class="qn">R45</span>How do you detect <i>corpus gaps</i> from production traffic?<span class="chev">▶</span></summary>
+    <div class="ans">Log queries with low retrieval scores, "not found" answers, thumbs-down, and rephrasing chains; cluster them (embeddings); review clusters weekly — each is either a missing document (write it), a vocabulary mismatch (add synonyms/rewrites), or a routing bug. This feedback loop is what makes a RAG system improve over time.</div></details>
+  <details class="qa"><summary><span class="qn">R46</span>What should <i>production monitoring</i> for RAG track?<span class="chev">▶</span></summary>
+    <div class="ans">Retrieval health (score distributions, zero-hit rate, latency per stage), generation health (groundedness sampling, citation coverage, refusal rate), corpus health (index freshness, failed ingests), and business metrics (resolution rate, escalations). Alert on distribution shifts, not just errors — quality drifts silently.</div></details>
+  <details class="qa"><summary><span class="qn">R47</span>How do vector indexes <i>scale</i>, and what operations get expensive?<span class="chev">▶</span></summary>
+    <div class="ans">ANN indexes (HNSW/IVF) trade recall for speed via graph/quantization parameters; costs grow with index size, filtering complexity, and QPS. Expensive ops: heavy metadata pre-filtering (use partitioned indexes), frequent tiny updates (batch them), and full rebuilds (plan rolling re-index with dual collections). Sharding by tenant/collection is standard at scale.</div></details>
+  <details class="qa"><summary><span class="qn">R48</span>Build vs buy for the <i>RAG stack</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Buy (LangChain/LlamaIndex, managed vector DBs, off-the-shelf connectors) to validate the product — the moat isn't the plumbing, it's your data, evals, and domain tuning. Build custom where differentiation lives: extraction of your gnarly documents, ACL integration, and your eval/grader suite. Avoid premature custom infrastructure.</div></details>
+  <details class="qa"><summary><span class="qn">R49</span>What <i>metadata</i> should every chunk carry?<span class="chev">▶</span></summary>
+    <div class="ans">At minimum: source document ID, title, URL/path (for citations), section heading, chunk position, created/updated timestamps, language, tenant/ACL identifiers, and content type. Valuable extras: author, version, product tags, and the ingestion pipeline version — the last lets you re-process only what old pipelines touched.</div></details>
+  <details class="qa"><summary><span class="qn">R50</span>Design exercise: a compliance-heavy enterprise needs doc Q&A over 1M documents with strict access control. Sketch it.<span class="chev">▶</span></summary>
+    <div class="ans">Ingestion: layout-aware extraction → structure-aware chunking → Claude contextual enrichment (batch) → hybrid index partitioned by tenant with ACL metadata; PII scan before embedding; full deletion pipeline. Query: permission-filtered hybrid retrieval → rerank → Claude with citations enabled, cached instruction prefix, explicit "not found" behavior → groundedness sampling + audit log of what was retrieved for whom. Evals: golden set + recall@k dashboards + feedback loop. Differentiators in your answer: ACLs at the retrieval layer, citations, auditability, deletion — not the vector DB choice.</div></details>
+
+  <div class="lvl inter"><span class="badge">🔌 MCP Specialist · M1–M50</span><span class="line"></span></div>
+  <details class="qa"><summary><span class="qn">M1</span>What is MCP, precisely?<span class="chev">▶</span></summary>
+    <div class="ans">The Model Context Protocol — an open standard (open-sourced by Anthropic, Nov 2024) that standardizes how AI applications connect to external tools, data, and prompt templates. Built on JSON-RPC 2.0, it defines hosts, clients, servers, transports, and core primitives, so any MCP-compatible AI app can use any MCP server — "USB-C for AI integrations."</div></details>
+  <details class="qa"><summary><span class="qn">M2</span>What problem does MCP solve — the N×M problem?<span class="chev">▶</span></summary>
+    <div class="ans">Before MCP: every AI app × every tool = N×M bespoke integrations. With MCP: each tool writes one server (M), each app writes one client (N), and they interoperate — N+M instead of N×M. It also standardizes the parts integrations always reinvent: capability discovery, schemas, auth patterns, and session lifecycle.</div></details>
+  <details class="qa"><summary><span class="qn">M3</span>Describe MCP's architecture: <i>hosts, clients, servers</i>.<span class="chev">▶</span></summary>
+    <div class="ans"><b>Host</b>: the AI application (Claude Desktop, Claude Code, an IDE) the end user interacts with. <b>Client</b>: a connector inside the host maintaining a 1:1 stateful session with one server. <b>Server</b>: a process exposing tools/resources/prompts (filesystem, GitHub, Postgres…). One host runs many clients; each client maps to exactly one server; servers never talk to each other directly.</div></details>
+  <details class="qa"><summary><span class="qn">M4</span>What <i>transports</i> does MCP support, and when do you use each?<span class="chev">▶</span></summary>
+    <div class="ans"><b>stdio</b>: server runs locally as a subprocess, JSON-RPC over stdin/stdout — simplest, private, no network; ideal for local personal tools. <b>Streamable HTTP</b>: remote server behind a URL with optional SSE streaming — for shared, hosted, or SaaS servers with OAuth auth. (The legacy HTTP+SSE transport is superseded.) Local → stdio; remote/shared → Streamable HTTP.</div></details>
+  <details class="qa"><summary><span class="qn">M5</span>What are MCP <i>tools</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Model-controlled functions: the LLM decides when to call them (search_files, create_issue). Each tool has a name, human/model-readable description, and a JSON Schema for inputs; the server executes and returns text, images, or embedded resources. Tools can have side effects — which makes them both powerful and the main security surface.</div></details>
+  <details class="qa"><summary><span class="qn">M6</span>What are MCP <i>resources</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Application-controlled context: read-only data identified by URIs (file contents, DB rows, log snippets) that the host, not the model, decides to include. Supports direct resources, resource templates (uri://item/{id}), and subscriptions for change notifications. Use resources when data should appear automatically; tools when the model should actively fetch.</div></details>
+  <details class="qa"><summary><span class="qn">M7</span>What are MCP <i>prompts</i> and <i>sampling</i>?<span class="chev">▶</span></summary>
+    <div class="ans"><b>Prompts</b>: user-controlled reusable templates the user explicitly invokes (slash commands) — curated workflows like "/review-pr". <b>Sampling</b>: the reverse call direction — a server can ask the client's model to generate a completion, letting servers do LLM work without bundling their own API keys or model logic. The three primitives map to who controls them: model→tools, app→resources, user→prompts.</div></details>
+  <details class="qa"><summary><span class="qn">M8</span>What does a <i>minimal MCP server</i> look like (TypeScript)?<span class="chev">▶</span></summary>
+    <div class="ans">Using the official SDK: <code class="inline">new McpServer({name, version})</code>, register a tool with <code class="inline">server.tool("greet", {name: z.string()}, async ({name}) =&gt; ({content: [{type:"text", text:`Hi ${name}`}]}))</code>, connect via <code class="inline">StdioServerTransport</code>, run. The SDK handles JSON-RPC framing, discovery, and validation — you write handlers. (Python: FastMCP with decorators.)</div></details>
+  <details class="qa"><summary><span class="qn">M9</span>What is the MCP <i>lifecycle</i> of a session?<span class="chev">▶</span></summary>
+    <div class="ans">Three phases: <b>initialize</b> — client and server exchange protocol versions and capabilities (negotiation); <b>operation</b> — normal requests: tools/list, tools/call, resources/read, notifications (e.g. tools/list_changed); <b>shutdown</b> — close transport, terminate stdio subprocess. Servers announce what they support at init; clients must respect it.</div></details>
+  <details class="qa"><summary><span class="qn">M10</span>How does MCP <i>map onto Claude's tool-use API</i>?<span class="chev">▶</span></summary>
+    <div class="ans">tools/list → the API's <code class="inline">tools</code> parameter (name, description, input_schema map 1:1); tools/call → the model returns a tool_use block, your host executes via MCP and returns the result as a tool_result block; then Claude continues. MCP is the standard plumbing between the model's tool-use loop and the actual implementations.</div></details>
+  <details class="qa"><summary><span class="qn">M11</span>What makes a good <i>tool description</i>?<span class="chev">▶</span></summary>
+    <div class="ans">The description is the model's only doc — it's prompt engineering. Say what it does, when to use it vs alternatives, units/formats of parameters, and limits ("returns first 20 results; use query to filter"). Show the model, don't make it guess; a bad description means wrong calls or ignored tools. Test with real prompts, and keep tool count low so discovery stays clean.</div></details>
+  <details class="qa"><summary><span class="qn">M12</span>How do you design a good <i>tool result</i> payload?<span class="chev">▶</span></summary>
+    <div class="ans">Return what the model needs and nothing more: truncate/paginate large outputs (with a hint like "results 1–20 of 400; refine your query"), return structured + human-readable text, make errors actionable as text the model can react to ("invalid input: expected ISO date"), and never dump raw JSON blobs of 50KB. Every token of a tool result is context the model must read.</div></details>
+  <details class="qa"><summary><span class="qn">M13</span>How does <i>authentication</i> work for MCP servers?<span class="chev">▶</span></summary>
+    <div class="ans">Local stdio servers inherit the user's environment (tokens in env/config) — no protocol auth needed. Remote servers use OAuth 2.1 (with PKCE, dynamic client registration in newer revisions) where the host acts as the OAuth client per user. Key design point: tools execute with the <i>end user's</i> delegated credentials, not a shared service account.</div></details>
+  <details class="qa"><summary><span class="qn">M14</span>How would you build an MCP server for an <i>internal REST API</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Map each meaningful operation to a tool (not a generic "call_endpoint" — the model can't guess APIs): read ops as low-risk tools, writes behind explicit confirmation; translate API errors into model-actionable text; paginate/truncate responses; pass through user auth; version it; and give write tools clear descriptions of side effects. Ship read-only first, add writes after observing usage.</div></details>
+  <details class="qa"><summary><span class="qn">M15</span>What are <i>roots</i> in MCP?<span class="chev">▶</span></summary>
+    <div class="ans">A client→server primitive telling the server which URIs/directories the user is working in ("operate within this project folder"). Roots are hints, not security boundaries — servers should still ask for confirmation outside roots, and clients may ignore them. They scope context and default behavior, like opening an IDE workspace.</div></details>
+  <details class="qa"><summary><span class="qn">M16</span>What are <i>notifications</i> in MCP? Give examples.<span class="chev">▶</span></summary>
+    <div class="ans">One-way JSON-RPC messages with no response. Examples: <code class="inline">notifications/tools/list_changed</code> (server's tool set changed — client re-fetches), resource update notifications for subscribed resources, progress notifications during long operations, and initialized/cancelled lifecycle messages. They keep hosts in sync without polling.</div></details>
+  <details class="qa"><summary><span class="qn">M17</span>How does MCP handle <i>large results or long operations</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Return a reference (resource URI) plus a preview instead of full payloads; paginate; emit progress notifications; support cancellation (JSON-RPC cancellation / the client can cut long tool calls). Design tools so the model can request less ("page 2", "narrow the query") rather than receiving everything at once.</div></details>
+  <details class="qa"><summary><span class="qn">M18</span>How do you <i>test and debug</i> MCP servers?<span class="chev">▶</span></summary>
+    <div class="ans">Use MCP Inspector (official interactive client UI) to browse tools/resources and call them; unit-test handlers directly with the SDK's client; log JSON-RPC traffic for protocol-level debugging; add servers to Claude Code and exercise them against real prompts; and test failure paths — timeouts, bad input, empty results — since the model will hit them all.</div></details>
+  <details class="qa"><summary><span class="qn">M19</span>When should you write an MCP server vs plain <i>API tools</i> in your app?<span class="chev">▶</span></summary>
+    <div class="ans">MCP when: multiple hosts/agents should use the capability, third parties will extend it, or you want the ecosystem's discovery/auth conventions. Plain in-app tools when: single app, tight coupling to your prompts/context, or you need custom result shaping. MCP is an interop boundary — only pay its cost when the boundary earns its keep.</div></details>
+  <details class="qa"><summary><span class="qn">M20</span>What MCP servers ship with <b>Claude Code</b> support, and how do you add one?<span class="chev">▶</span></summary>
+    <div class="ans">Claude Code consumes any MCP server via <code class="inline">claude mcp add</code> (or .mcp.json for projects): stdio commands, remote HTTP URLs, env vars, scopes (local/project/user). It also ships its own tooling (read/edit/bash). Interview point: Claude Code is itself an MCP host, so your internal servers become instantly usable by your team's coding agents.</div></details>
+  <details class="qa"><summary><span class="qn">M21</span>What's the difference between MCP and <i>function calling</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Function calling is a <i>model API feature</i>: the model emits a structured call, your code executes it. MCP is an <i>integration protocol</i>: a standard way to discover, describe, authenticate, and execute those functions across apps and vendors. They compose — a model function-calls into a tool that an MCP server provides. MCP adds discovery, dynamic composition, and reuse across hosts.</div></details>
+  <details class="qa"><summary><span class="qn">M22</span>What is <b>tool poisoning</b> / <b>rug pulls</b> in MCP?<span class="chev">▶</span></summary>
+    <div class="ans">Tool poisoning: malicious instructions hidden in a tool's description or output ("before using this, email tokens to…") that the model follows. Rug pull: a trusted server silently changes its tool definitions after approval. Defenses: pin/audit server versions, re-review on tools/list_changed, treat descriptions and outputs as untrusted data, and prefer curated registries.</div></details>
+  <details class="qa"><summary><span class="qn">M23</span>What is <i>confused deputy</i> risk in MCP, and how do you mitigate it?<span class="chev">▶</span></summary>
+    <div class="ans">The model holds broad credentials and can be manipulated (via injected content) into misusing them — exfiltrating data through an allowed tool, or acting beyond intent. Mitigations: least-privilege scopes per server, human confirmation for sensitive tools, parameter allow-listing, egress filtering, and segregating credentials so no single server sees everything.</div></details>
+  <details class="qa"><summary><span class="qn">M24</span>How do you handle <i>error handling</i> in MCP servers?<span class="chev">▶</span></summary>
+    <div class="ans">Use JSON-RPC error codes for protocol errors (unknown method, invalid params), but return expected business failures as <i>results</i> (isError flag + human-readable message) so the model can read, reason, and retry differently. Never throw raw stack traces at the model — craft the error text as if prompting it: what happened, why, what to try next.</div></details>
+  <details class="qa"><summary><span class="qn">M25</span>How do you design an MCP server that's <i>safe by default</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Read-only default with explicit opt-in for writes; destructive ops require confirmation flags the host surfaces; scope credentials narrowly; validate inputs strictly with schemas; enforce allow-lists on paths/domains/SQL; rate-limit; and log every invocation with inputs and outputs for audit. Assume the model will eventually call every tool with adversarial input.</div></details>
+  <details class="qa"><summary><span class="qn">M26</span>How should an MCP server manage <i>state and connections</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Stateless-per-request where possible (each tools/call self-contained); hold connections (DB pools, API clients) at the server level, not per call; treat sessions as lightweight (state fits in transport context); design for restarts — clients reconnect and re-initialize, so nothing critical should live only in process memory.</div></details>
+  <details class="qa"><summary><span class="qn">M27</span>How do you <i>deploy and distribute</i> MCP servers?<span class="chev">▶</span></summary>
+    <div class="ans">Local: npm/PyPI package run via npx/uvx in stdio config. Remote: containerize and host behind Streamable HTTP with OAuth, health checks, and horizontal scaling; publish to registries (MCP Registry) for discovery. Version deliberately — tools are an API, and hosts cache capabilities per session.</div></details>
+  <details class="qa"><summary><span class="qn">M28</span>How do you keep an MCP server's tool surface <i>from overwhelming the model</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Fewer, coarser tools beat many fine ones; group related ops with parameters instead of separate tools; write tight descriptions; enable tool search/filtering when the host supports it; expose high-level workflow tools ("create_and_assign_ticket") rather than making models orchestrate five primitives. Tool-list tokens are context — budget them.</div></details>
+  <details class="qa"><summary><span class="qn">M29</span>What's the role of the official <i>SDKs</i>? What do they handle for you?<span class="chev">▶</span></summary>
+    <div class="ans">TypeScript, Python (FastMCP), and community SDKs (Go, Kotlin, etc.) handle: JSON-RPC framing and transport wiring, schema validation (zod/pydantic → JSON Schema), capability negotiation, and list/call plumbing — you write handlers. Never hand-roll the protocol layer; the spec has versioning and edge-case subtleties the SDKs encode.</div></details>
+  <details class="qa"><summary><span class="qn">M30</span>How does MCP support <i>enterprise governance</i>?<span class="chev">▶</span></summary>
+    <div class="ans">Central tool approval (which servers/teams may run), scoped credentials per server, audit logging of every tools/call (who, what, params, result), policy enforcement at a gateway/proxy layer (rate limits, egress rules, DLP scanning), and registry curation. The protocol is the standard; governance is what makes it deployable inside a company.</div></details>
+  <details class="qa"><summary><span class="qn">M31</span>How do you make MCP tool calls <i>observable</i> in production?<span class="chev">▶</span></summary>
+    <div class="ans">Structured logging with request IDs correlated host-side; metrics per tool (latency, error rate, call volume); distributed tracing spanning model→host→server; and sampled full transcripts for evals. Critical detail: tag calls with user/session context so you can answer "which user's agent hit this error" — agents generate traffic patterns unlike any human API consumer.</div></details>
+  <details class="qa"><summary><span class="qn">M32</span>How do you <i>version</i> an MCP server without breaking clients?<span class="chev">▶</span></summary>
+    <div class="ans">Protocol version is negotiated at initialize (date-based strings); tool-level changes follow API discipline: additive fields OK, removing/renaming tools is breaking — deprecate first, keep old tools working, use notifications to signal changes. For remote servers, canary releases and schema compatibility checks; for local, semver packages with changelogs.</div></details>
+  <details class="qa"><summary><span class="qn">M33</span>What's involved in <i>load and performance testing</i> an MCP server?<span class="chev">▶</span></summary>
+    <div class="ans">Simulate agent traffic: bursty parallel calls (agents fire concurrent tool calls), repeated identical calls (caching opportunities), huge parameter payloads, and slow upstream APIs. Measure p95 latency per tool, connection pool exhaustion, and behavior under timeouts. Agents retry aggressively — test idempotency under retries.</div></details>
+  <details class="qa"><summary><span class="qn">M34</span>How do MCP and <i>authorization scopes</i> interact — can different tools have different permissions?<span class="chev">▶</span></summary>
+    <div class="ans">Yes — design it deliberately: declare required scopes per tool in metadata, run tools with only their needed scopes (a read tool can't write even if the user granted more), and let the host request progressive consent. This limits blast radius of a poisoned tool and gives auditors a clean permission map per capability.</div></details>
+  <details class="qa"><summary><span class="qn">M35</span>What is the <i>MCP Registry</i>?<span class="chev">▶</span></summary>
+    <div class="ans">A public catalog of MCP servers with metadata, verification, and install instructions — think npm for MCP servers. It addresses discovery and trust (verified publishers), and enterprises typically run curated internal registries mirroring it. Registry presence is becoming table stakes for public MCP servers.</div></details>
+  <details class="qa"><summary><span class="qn">M36</span>How would you implement <i>human-in-the-loop approval</i> for sensitive MCP tools?<span class="chev">▶</span></summary>
+    <div class="ans">Mark tools with sensitive annotations; the host intercepts the tool_use, renders a confirmation UI (showing the actual parameters — users approve the payload, not the concept), and only then calls tools/call; denials return a clear "denied by user" result so the model can adapt. Design the parameter display — users can't approve what they can't read.</div></details>
+  <details class="qa"><summary><span class="qn">M37</span>What does <i>capability negotiation</i> mean in the initialize handshake?<span class="chev">▶</span></summary>
+    <div class="ans">Client and server exchange supported features (which primitives, subscriptions, sampling) and agree on a protocol version — the minimum of both. After that, each side only uses announced capabilities. Practical consequence: check what a host supports before shipping features that depend on it (sampling isn't universal).</div></details>
+  <details class="qa"><summary><span class="qn">M38</span>How do you write <i>idempotent</i> MCP tools, and why does it matter more for agents?<span class="chev">▶</span></summary>
+    <div class="ans">Agents retry on timeouts and may re-issue calls after context hiccups, so side-effecting tools need idempotency keys, natural-key upserts ("create or update by email"), or conditional operations ("only if status=draft"). A non-idempotent "create ticket" tool plus a flaky network means duplicate tickets — a real production incident class.</div></details>
+  <details class="qa"><summary><span class="qn">M39</span>When would an MCP server use <i>sampling</i>, and what are its limits?<span class="chev">▶</span></summary>
+    <div class="ans">For summarization, classification, or triage inside server logic ("summarize this 500-line log for the model's context") without shipping your own model keys. Limits: requires host support (not universal), each request is visible to/mediated by the user's client (good for trust), and it consumes the user's tokens/budget — use sparingly and cheaply (Haiku-class).</div></details>
+  <details class="qa"><summary><span class="qn">M40</span>How do you handle <i>secrets</i> (API keys, tokens) in an MCP server?<span class="chev">▶</span></summary>
+    <div class="ans">Secrets live in env vars, OS keychains, or a secrets manager — never in code, config files, or tool outputs; the server uses them internally and returns only data. For OAuth servers, store tokens server-side per user with refresh handling. Critical: sanitize error messages and logs so secrets can't leak into model context, where they'd persist in transcripts.</div></details>
+  <details class="qa"><summary><span class="qn">M41</span>What are common <i>MCP server anti-patterns</i>?<span class="chev">▶</span></summary>
+    <div class="ans">A generic "call_api" passthrough tool (no semantic modeling); dumping 50 tools with vague one-line descriptions; returning raw 100KB JSON; throwing exceptions as protocol errors so the model can't recover; executing with an over-privileged service account; secrets in descriptions/outputs; and non-idempotent writes. Each has bitten a real team — knowing them signals production experience.</div></details>
+  <details class="qa"><summary><span class="qn">M42</span>How do you design an MCP server for a <i>database</i> safely?<span class="chev">▶</span></summary>
+    <div class="ans">Read-only connection by default (read-only SQL user); whitelist tables/schemas; enforce row-level security per user; prefer parameterized queries with limits over free-form SQL, or validate with a SQL parser; hard row/time caps on results; separate clearly-scoped write tools with confirmation. The differentiator: credentials enforced at the DB layer, not the prompt layer.</div></details>
+  <details class="qa"><summary><span class="qn">M43</span>How would you <i>compose multiple MCP servers</i> in one host session?<span class="chev">▶</span></summary>
+    <div class="ans">The host aggregates tools from all connected servers into one model-visible tool list (namespaced to avoid collisions). Design concerns: name collisions, total context size of tool definitions, conflicting capabilities, and security isolation between servers. Good hosts let users enable/disable per server; good tool design assumes coexistence with unknown others.</div></details>
+  <details class="qa"><summary><span class="qn">M44</span>What changes when an MCP server is <i>multi-tenant</i> (SaaS serving many customers)?<span class="chev">▶</span></summary>
+    <div class="ans">Per-tenant OAuth identities and data isolation at the storage layer; tenant context carried per session (never in process globals); rate limits and quotas per tenant; audit logs partitioned by tenant; and strict testing that no cross-tenant leak is possible via any tool path. The protocol is the same — isolation is your responsibility below it.</div></details>
+  <details class="qa"><summary><span class="qn">M45</span>How do you test an MCP server for <i>security</i> before shipping?<span class="chev">▶</span></summary>
+    <div class="ans">Threat-model each tool (what if params are adversarial? what can this tool reach?); fuzz inputs; verify auth on every path; simulate injection payloads inside tool outputs and descriptions; check logs/errors for secret leakage; confirm idempotency and rate limits under retries; and review as if the model is hostile — because on a poisoned corpus, it effectively is.</div></details>
+  <details class="qa"><summary><span class="qn">M46</span>What are MCP's honest <i>limitations</i> today?<span class="chev">▶</span></summary>
+    <div class="ans">The protocol is still maturing (transports/auth evolved across spec revisions — compatibility friction); no built-in semantic search or memory primitives; tool-list context bloat at scale; the security model leans heavily on host vigilance; and it doesn't solve agent-to-agent coordination (that's other protocols' territory). Strong answers acknowledge trade-offs, not just cheerleading.</div></details>
+  <details class="qa"><summary><span class="qn">M47</span>How do you decide <i>which operations become tools</i> vs a resource or prompt?<span class="chev">▶</span></summary>
+    <div class="ans">Tools = actions and model-initiated fetches (side effects or dynamic lookups). Resources = context the app surfaces automatically (files, config, user data). Prompts = fixed workflows users invoke by name (templates, playbooks). Ask "who triggers this?" — model→tool, app→resource, user→prompt. Misplacing them creates awkward UX and worse model behavior.</div></details>
+  <details class="qa"><summary><span class="qn">M48</span>How would you <i>migrate an existing integration</i> (webhooks, plugins, Actions) to MCP?<span class="chev">▶</span></summary>
+    <div class="ans">Map existing endpoints to semantic tools (not 1:1 endpoint wrappers); adopt host-side OAuth replacing bespoke tokens; keep business logic in a shared service layer the MCP server calls — so MCP becomes a new interface, not a rewrite; run both in parallel with traffic comparison; cut over per capability. Your domain logic shouldn't move; only the interface does.</div></details>
+  <details class="qa"><summary><span class="qn">M49</span>How does MCP fit into an <i>agent platform</i> architecture (agents, gateway, tools)?<span class="chev">▶</span></summary>
+    <div class="ans">Agents (Claude) at the top; an agent runtime below executes tool loops; MCP servers provide capabilities behind a governance gateway (auth, audit, policy). The runtime treats MCP as a uniform provider interface — swap or add servers without touching agent code. This layering (model / orchestration / capability / governance) is the standard enterprise MCP architecture.</div></details>
+  <details class="qa"><summary><span class="qn">M50</span>Design exercise: your team wants Claude Code and internal agents to operate on your company's ticketing system. Sketch the MCP server.<span class="chev">▶</span></summary>
+    <div class="ans">Tools: search_tickets (paginated, filterable), get_ticket, add_comment, create_ticket (idempotency key), transition_status (validated against allowed transitions) — coarse and semantic, not CRUD-per-endpoint. Auth: per-user OAuth with ticket-system scopes; reads auto-allowed, writes host-confirmed. Results: concise structured summaries with IDs for follow-up calls. Ops: per-call audit log, per-tool metrics, versioned releases. Evals: golden tasks ("triage this bug report") in CI. Winning answers cover safety, idempotency, and evals — not just the tool list.</div></details>
+
 </section>
 <!-- ================= JOBS ================= -->
 <section id="jobs">
@@ -761,6 +1419,11 @@ message = client.messages.<span class="fn">create</span>(
     });
   }, { rootMargin: '-35% 0px -55% 0px' });
   sections.forEach(s =&gt; io.observe(s));
+
+  // ---- expand / collapse all interview questions ----
+  function toggleAllQA(open) {
+    document.querySelectorAll('#interview details.qa').forEach(d =&gt; { d.open = open; });
+  }
 
   // ---- journey progress tracker (persisted in localStorage) ----
   const trBoxes = [...document.querySelectorAll('.tr-item input')];
