@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Claude Learning Hub — Master the Claude API</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d97757'/%3E%3Cstop offset='.5' stop-color='%23f472b6'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cg stroke='%23ffffff' stroke-width='6' stroke-linecap='round'%3E%3Cline x1='32' y1='14' x2='32' y2='50'/%3E%3Cline x1='14' y1='32' x2='50' y2='32'/%3E%3Cline x1='19' y1='19' x2='45' y2='45'/%3E%3Cline x1='45' y1='19' x2='19' y2='45'/%3E%3C/g%3E%3C/svg%3E" />
+<meta name="theme-color" content="#0b0713" />
+<style>
+  :root {
+    --bg: #0b0713;
+    --card: rgba(255,255,255,0.045);
+    --card-border: rgba(255,255,255,0.09);
+    --text: #f2ecff;
+    --muted: #a89ec2;
+    --accent: #d97757;
+    --accent2: #7c5cff;
+    --accent3: #22d3ee;
+    --accent4: #facc15;
+    --pink: #f472b6;
+    --grad-hero: linear-gradient(120deg,#d97757 0%, #f472b6 35%, #7c5cff 70%, #22d3ee 100%);
+    --radius: 18px;
+    --mono: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.65; overflow-x:hidden; }
+
+  /* animated background blobs */
+  .blob { position:fixed; border-radius:50%; filter:blur(110px); opacity:.32; z-index:-1; animation: drift 22s ease-in-out infinite alternate; }
+  .blob.b1 { width:520px; height:520px; background:#d97757; top:-140px; left:-120px; }
+  .blob.b2 { width:460px; height:460px; background:#7c5cff; top:35%; right:-160px; animation-delay:-7s; }
+  .blob.b3 { width:420px; height:420px; background:#22d3ee; bottom:-160px; left:30%; animation-delay:-13s; }
+  @keyframes drift {
+    0% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(60px,-50px) scale(1.12); }
+    100% { transform: translate(-40px,50px) scale(.95); }
+  }
+
+  /* nav */
+  nav { position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding:14px 28px; background:rgba(11,7,19,0.72); backdrop-filter:blur(14px); border-bottom:1px solid var(--card-border); }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; }
+  .logo .spark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--grad-hero); font-size:1.05rem; color:#fff; box-shadow:0 0 22px rgba(217,119,87,.55); }
+  .logo em { font-style:normal; background:var(--grad-hero); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  nav .links { display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; }
+  nav a { color:var(--muted); text-decoration:none; font-size:.86rem; font-weight:600; padding:7px 13px; border-radius:999px; transition:.25s; }
+  nav a:hover { color:#fff; background:rgba(255,255,255,.08); }
+  nav a.active { color:#fff; background:linear-gradient(90deg, rgba(217,119,87,.35), rgba(124,92,255,.35)); border:1px solid rgba(217,119,87,.4); }
+</style>
+<style>
+  /* hero */
+  header.hero { text-align:center; padding:96px 24px 70px; position:relative; }
+  .hero .pill { display:inline-flex; align-items:center; gap:8px; font-size:.8rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#ffd9c9; border:1px solid rgba(217,119,87,.45); background:rgba(217,119,87,.12); padding:8px 18px; border-radius:999px; margin-bottom:26px; }
+  .hero h1 { font-size: clamp(2.4rem, 6vw, 4.3rem); font-weight:900; line-height:1.08; letter-spacing:-1.5px; }
+  .hero h1 span { background:var(--grad-hero); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation: shine 6s linear infinite; }
+  @keyframes shine { to { background-position:200% center; } }
+  .hero p.sub { max-width:660px; margin:22px auto 34px; color:var(--muted); font-size:1.12rem; }
+  .hero .cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn { text-decoration:none; font-weight:700; font-size:.95rem; padding:13px 26px; border-radius:14px; transition:.25s; display:inline-block; }
+  .btn.primary { background:var(--grad-hero); color:#fff; box-shadow:0 8px 30px rgba(217,119,87,.4); }
+  .btn.primary:hover { transform:translateY(-3px); box-shadow:0 14px 40px rgba(124,92,255,.5); }
+  .btn.ghost { border:1px solid var(--card-border); color:var(--text); background:var(--card); }
+  .btn.ghost:hover { border-color:var(--accent2); transform:translateY(-3px); }
+
+  /* layout */
+  main { max-width:1120px; margin:0 auto; padding:0 24px 90px; }
+  section { padding:64px 0 10px; }
+  .sec-head { margin-bottom:34px; }
+  .sec-head .tag { display:inline-block; font-size:.72rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; padding:5px 12px; border-radius:999px; margin-bottom:12px; }
+  .tag.t1 { background:rgba(217,119,87,.16); color:#ffb494; border:1px solid rgba(217,119,87,.4); }
+  .tag.t2 { background:rgba(124,92,255,.16); color:#c4b5fd; border:1px solid rgba(124,92,255,.4); }
+  .tag.t3 { background:rgba(34,211,238,.14); color:#7dd3fc; border:1px solid rgba(34,211,238,.4); }
+  .tag.t4 { background:rgba(250,204,21,.12); color:#fde68a; border:1px solid rgba(250,204,21,.4); }
+  .sec-head h2 { font-size:clamp(1.6rem,3.4vw,2.3rem); font-weight:850; letter-spacing:-.5px; }
+  .sec-head p { color:var(--muted); max-width:720px; margin-top:8px; }
+
+  .grid { display:grid; gap:20px; }
+  .g2 { grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+  .g3 { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius); padding:24px; transition:.3s; position:relative; overflow:hidden; }
+  .card:hover { transform:translateY(-4px); border-color:rgba(217,119,87,.45); box-shadow:0 16px 44px rgba(0,0,0,.45); }
+  .card h3 { font-size:1.08rem; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .card p { color:var(--muted); font-size:.92rem; }
+  .card .ico { font-size:1.3rem; }
+  .card ul { margin:10px 0 0 18px; color:var(--muted); font-size:.9rem; }
+  .card ul li { margin:5px 0; }
+  .card code.inline { font-family:var(--mono); font-size:.82em; background:rgba(255,255,255,.09); padding:2px 7px; border-radius:6px; color:#ffd9c9; }
+</style>
+<style>
+  /* code blocks */
+  .codecard { background:#0d0817; border:1px solid var(--card-border); border-radius:var(--radius); overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,.4); }
+  .codecard .bar { display:flex; align-items:center; gap:10px; padding:10px 16px; background:rgba(255,255,255,.035); border-bottom:1px solid var(--card-border); }
+  .codecard .dot { width:11px; height:11px; border-radius:50%; }
+  .codecard .bar .fname { font-family:var(--mono); font-size:.78rem; color:var(--muted); margin-left:6px; }
+  .copybtn { margin-left:auto; font-size:.72rem; font-weight:700; letter-spacing:.05em; color:#ffd9c9; background:rgba(217,119,87,.16); border:1px solid rgba(217,119,87,.4); padding:5px 12px; border-radius:8px; cursor:pointer; transition:.2s; font-family:var(--sans); }
+  .copybtn:hover { background:rgba(217,119,87,.35); color:#fff; }
+  .copybtn.done { background:rgba(52,211,153,.2); border-color:rgba(52,211,153,.5); color:#a7f3d0; }
+  pre { padding:18px 20px; overflow-x:auto; font-family:var(--mono); font-size:.84rem; line-height:1.7; color:#e6e0f7; tab-size:2; }
+  .kw { color:#f472b6; } .fn { color:#7dd3fc; } .str { color:#a7f3d0; }
+  .num { color:#fde68a; } .cm { color:#6b6285; font-style:italic; }
+  .pr { color:#ffb494; } .op { color:#c4b5fd; }
+
+  /* tabs */
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .tab { font-family:var(--sans); font-weight:700; font-size:.85rem; cursor:pointer; padding:9px 18px; border-radius:12px; border:1px solid var(--card-border); background:var(--card); color:var(--muted); transition:.25s; }
+  .tab:hover { color:#fff; border-color:var(--accent2); }
+  .tab.active { background:var(--grad-hero); color:#fff; border-color:transparent; box-shadow:0 6px 20px rgba(217,119,87,.35); }
+  .tabpanel { display:none; }
+  .tabpanel.active { display:block; animation: fadeUp .35s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:none;} }
+
+  /* model table */
+  table.models { width:100%; border-collapse:collapse; font-size:.9rem; }
+  table.models th, table.models td { padding:13px 16px; text-align:left; border-bottom:1px solid var(--card-border); }
+  table.models th { font-size:.72rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }
+  table.models tr:hover td { background:rgba(255,255,255,.035); }
+  .chip { font-family:var(--mono); font-size:.76rem; padding:3px 10px; border-radius:8px; background:rgba(255,255,255,.07); color:#ffd9c9; }
+  .chip.v { color:#c4b5fd; } .chip.c { color:#7dd3fc; } .chip.g { color:#a7f3d0; }
+
+  /* callouts & features */
+  .callout { border-radius:var(--radius); padding:18px 22px; margin-top:22px; border:1px solid; font-size:.92rem; }
+  .callout.tip { background:rgba(52,211,153,.08); border-color:rgba(52,211,153,.35); }
+  .callout.warn { background:rgba(250,204,21,.07); border-color:rgba(250,204,21,.35); }
+  .callout b { display:block; margin-bottom:4px; }
+  .feature { border-left:3px solid; padding-left:18px; }
+  .f1 { border-color:var(--accent); } .f2 { border-color:var(--accent2); }
+  .f3 { border-color:var(--accent3); } .f4 { border-color:#facc15; }
+  .f5 { border-color:var(--pink); } .f6 { border-color:#34d399; }
+
+  footer { text-align:center; padding:44px 20px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--card-border); }
+  footer b { background:var(--grad-hero); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  ::selection { background:rgba(217,119,87,.5); }
+  ::-webkit-scrollbar { width:11px; height:11px; }
+  ::-webkit-scrollbar-thumb { background:#3a2f52; border-radius:8px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+</style>
+<style>
+  /* interview accordions */
+  .lvl { display:flex; align-items:center; gap:12px; margin:34px 0 16px; }
+  .lvl:first-of-type { margin-top:0; }
+  .lvl .badge { font-size:.74rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; padding:5px 14px; border-radius:999px; }
+  .lvl.basic .badge { background:rgba(52,211,153,.14); color:#a7f3d0; border:1px solid rgba(52,211,153,.4); }
+  .lvl.inter .badge { background:rgba(250,204,21,.12); color:#fde68a; border:1px solid rgba(250,204,21,.4); }
+  .lvl.adv .badge { background:rgba(244,114,182,.14); color:#f9a8d4; border:1px solid rgba(244,114,182,.4); }
+  .lvl .line { flex:1; height:1px; background:var(--card-border); }
+  details.qa { background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius); transition:.3s; }
+  details.qa + details.qa { margin-top:12px; }
+  details.qa[open] { border-color:rgba(124,92,255,.55); box-shadow:0 10px 30px rgba(0,0,0,.35); background:rgba(124,92,255,.05); }
+  details.qa summary { cursor:pointer; padding:17px 22px; font-weight:700; font-size:.97rem; list-style:none; display:flex; align-items:center; gap:12px; }
+  details.qa summary::-webkit-details-marker { display:none; }
+  details.qa summary:hover { color:#fff; }
+  details.qa summary .qn { font-family:var(--mono); font-size:.72rem; color:#ffd9c9; background:rgba(217,119,87,.16); border:1px solid rgba(217,119,87,.4); padding:3px 10px; border-radius:8px; flex-shrink:0; }
+  details.qa summary .chev { margin-left:auto; transition:.3s; color:var(--muted); flex-shrink:0; }
+  details.qa[open] summary .chev { transform:rotate(90deg); color:var(--accent2); }
+  details.qa .ans { padding:2px 24px 20px 56px; color:var(--muted); font-size:.92rem; animation: fadeUp .3s ease; }
+  details.qa .ans ul { margin:8px 0 0 18px; }
+  details.qa .ans li { margin:4px 0; }
+</style>
+<style>
+  /* journey timeline */
+  .journey-track { position:relative; padding-left:40px; margin-top:8px; }
+  .journey-track::before { content:''; position:absolute; left:15px; top:14px; bottom:24px; width:3px; background:var(--grad-hero); border-radius:3px; opacity:.65; }
+  .stage { position:relative; margin-bottom:26px; }
+  .stage::before { content:''; position:absolute; left:-32px; top:30px; width:15px; height:15px; border-radius:50%; background:var(--bg); border:3px solid var(--accent); box-shadow:0 0 16px rgba(217,119,87,.65); z-index:1; }
+  .stage.s2::before { border-color:var(--accent2); box-shadow:0 0 16px rgba(124,92,255,.65); }
+  .stage.s3::before { border-color:var(--accent3); box-shadow:0 0 16px rgba(34,211,238,.65); }
+  .stage.s4::before { border-color:#facc15; box-shadow:0 0 16px rgba(250,204,21,.65); }
+  .stage .shead { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .stage .bicon { font-size:1.5rem; }
+  .stage .when { font-family:var(--mono); font-size:.72rem; color:var(--muted); background:rgba(255,255,255,.06); border:1px solid var(--card-border); padding:3px 11px; border-radius:999px; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 4px; }
+  .chips span { font-size:.74rem; padding:4px 11px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--card-border); color:var(--muted); }
+  .stage .ckpt { margin-top:14px; padding:11px 14px; border-radius:12px; font-size:.85rem; background:rgba(250,204,21,.07); border:1px solid rgba(250,204,21,.3); color:#fde68a; }
+  .stage .res { margin-top:10px; font-size:.82rem; color:var(--muted); }
+  .stage .res code.inline { color:#7dd3fc; }
+
+  /* progress tracker */
+  .tracker { margin-bottom:38px; }
+  .tr-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+  .tr-head h3 { font-size:1.05rem; }
+  #trPct { font-family:var(--mono); font-size:.8rem; color:#ffd9c9; }
+  .tr-bar { height:12px; border-radius:999px; background:rgba(255,255,255,.07); overflow:hidden; }
+  #trFill { height:100%; width:0%; background:var(--grad-hero); border-radius:999px; transition:width .5s ease; box-shadow:0 0 16px rgba(217,119,87,.6); }
+  .tr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:8px; margin-top:16px; }
+  .tr-item { display:flex; align-items:center; gap:10px; font-size:.87rem; color:var(--muted); padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.03); border:1px solid transparent; cursor:pointer; transition:.25s; }
+  .tr-item:hover { border-color:var(--card-border); }
+  .tr-item.done { color:#a7f3d0; background:rgba(52,211,153,.08); border-color:rgba(52,211,153,.3); }
+  .tr-item input { accent-color:var(--accent); width:16px; height:16px; cursor:pointer; flex-shrink:0; }
+</style>
+<style>
+  /* jobs & salaries */
+  .trend { font-size:.68rem; font-weight:800; letter-spacing:.1em; padding:4px 11px; border-radius:999px; margin-left:auto; }
+  .trend.hot { background:rgba(244,114,182,.16); color:#f9a8d4; border:1px solid rgba(244,114,182,.45); }
+  .trend.rising { background:rgba(52,211,153,.14); color:#a7f3d0; border:1px solid rgba(52,211,153,.4); }
+  .trend.steady { background:rgba(34,211,238,.13); color:#7dd3fc; border:1px solid rgba(34,211,238,.4); }
+  .jobcard .jhead { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .jobcard .jhead h3 { margin:0; }
+  .jobcard p { margin-bottom:12px; }
+  .salary { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .salary .fig { font-family:var(--mono); font-size:1.02rem; font-weight:700; color:#a7f3d0; }
+  .salary .loc { font-size:.72rem; color:var(--muted); }
+  .sal-track { position:relative; height:8px; border-radius:999px; background:rgba(255,255,255,.07); margin:4px 0 14px; }
+  .sal-fill { position:absolute; top:0; bottom:0; border-radius:999px; background:var(--grad-hero); box-shadow:0 0 12px rgba(217,119,87,.5); }
+  .jobcard .chips { margin:0 0 12px; }
+  .jobcard .jlink { font-size:.8rem; color:var(--muted); border-top:1px dashed var(--card-border); padding-top:10px; }
+  .jobcard .jlink a { color:#7dd3fc; text-decoration:none; font-weight:600; }
+  .jobcard .jlink a:hover { text-decoration:underline; }
+</style>
+
+
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<nav>
+  <div class="logo"><span class="spark">✳</span> <em>Claude&nbsp;Learning&nbsp;Hub</em></div>
+  <div class="links">
+    <a href="#start" class="active">Start</a>
+    <a href="#models">Models</a>
+    <a href="#config">Config</a>
+    <a href="#examples">Code Examples</a>
+    <a href="#advanced">Advanced</a>
+    <a href="#journey">Journey</a>
+    <a href="#practices">Best Practices</a>
+    <a href="#interview">Interview</a>
+    <a href="#jobs">Jobs</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="pill">✦ The complete single-page guide</div>
+  <h1>Learn <span>Claude</span> by Anthropic<br/>from zero to advanced</h1>
+  <p class="sub">A vibrant, hands-on reference covering setup, configuration, real code examples in Python / TypeScript / cURL, and every advanced capability — tool use, vision, streaming, prompt caching, extended thinking, batch processing & MCP.</p>
+  <div class="cta">
+    <a class="btn primary" href="#start">🚀 Start Learning</a>
+    <a class="btn ghost" href="#advanced">⚡ Jump to Advanced</a>
+  </div>
+</header>
+
+<main>
+<!-- ================= START ================= -->
+<section id="start">
+  <div class="sec-head">
+    <span class="tag t1">01 · Getting Started</span>
+    <h2>Your first call in 3 minutes</h2>
+    <p>Claude is accessed through the Anthropic API. Get a key, install the SDK, and make your first request — the "Hello World" of AI.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3><span class="ico">🔑</span> 1. Get an API Key</h3>
+      <p>Create a key in the <code class="inline">console.anthropic.com</code> dashboard, then export it as an environment variable — never hard-code it.</p></div>
+    <div class="card"><h3><span class="ico">📦</span> 2. Install the SDK</h3>
+      <p>Python: <code class="inline">pip install anthropic</code> · Node: <code class="inline">npm install @anthropic-ai/sdk</code>. Both SDKs are officially maintained.</p></div>
+    <div class="card"><h3><span class="ico">💬</span> 3. Send a Message</h3>
+      <p>Every request has a <code class="inline">model</code>, <code class="inline">max_tokens</code>, and a <code class="inline">messages</code> array. Responses come back as structured JSON.</p></div>
+  </div>
+  <div class="codecard" style="margin-top:24px">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">hello_claude.py</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code><span class="cm"># pip install anthropic  ·  export ANTHROPIC_API_KEY="sk-ant-..."</span>
+<span class="kw">import</span> anthropic
+
+client = anthropic.Anthropic()  <span class="cm"># reads ANTHROPIC_API_KEY from env</span>
+
+message = client.messages.<span class="fn">create</span>(
+    model=<span class="str">"claude-sonnet-4-5"</span>,
+    max_tokens=<span class="num">1024</span>,
+    messages=[
+        {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Explain recursion in one tweet."</span>}
+    ],
+)
+<span class="fn">print</span>(message.content[<span class="num">0</span>].text)</code></pre>
+  </div>
+  <div class="callout tip"><b>💡 Core mental model</b>Claude is <i>stateless</i>: you send the full conversation history each turn. The SDK's <code class="inline">client.messages.create()</code> returns a response object; the reply text lives in <code class="inline">content[0].text</code>.</div>
+</section>
+<!-- ================= MODELS ================= -->
+<section id="models">
+  <div class="sec-head">
+    <span class="tag t2">02 · Models</span>
+    <h2>Picking the right model</h2>
+    <p>The Claude family spans frontier reasoning to fast, low-cost tasks. Always pin a dated snapshot in production for reproducible behavior.</p>
+  </div>
+  <div class="card" style="padding:10px">
+    <table class="models">
+      <thead><tr><th>Model</th><th>API name</th><th>Best for</th><th>Context</th></tr></thead>
+      <tbody>
+        <tr><td><b>Opus 4.1</b></td><td><span class="chip v">claude-opus-4-1</span></td><td>Complex agents, deep reasoning, hard coding</td><td><span class="chip g">200K</span></td></tr>
+        <tr><td><b>Sonnet 4.5</b></td><td><span class="chip c">claude-sonnet-4-5</span></td><td>Balanced default — coding, agents, production workloads</td><td><span class="chip g">200K</span></td></tr>
+        <tr><td><b>Haiku 4.5</b></td><td><span class="chip">claude-haiku-4-5</span></td><td>Fast, cheap — classification, chat, high volume</td><td><span class="chip g">200K</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn"><b>⚠️ Model naming tip</b>Use exact snapshots (e.g. <code class="inline">claude-sonnet-4-5-20250929</code>) in production to freeze behavior; use aliases (e.g. <code class="inline">claude-sonnet-4-5</code>) in development to auto-track improvements.</div>
+</section>
+
+<!-- ================= CONFIG ================= -->
+<section id="config">
+  <div class="sec-head">
+    <span class="tag t3">03 · Configuration</span>
+    <h2>Request & environment config</h2>
+    <p>The knobs you'll tune most: model, tokens, temperature, system prompts, retries, and environment variables.</p>
+  </div>
+  <div class="codecard">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">config — full request anatomy</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code>response = client.messages.<span class="fn">create</span>(
+    model=<span class="str">"claude-sonnet-4-5"</span>,          <span class="cm"># which model to use</span>
+    max_tokens=<span class="num">4096</span>,                    <span class="cm"># hard cap on output (required)</span>
+    temperature=<span class="num">0.7</span>,                    <span class="cm"># 0.0 = deterministic, 1.0 = creative</span>
+    top_p=<span class="num">0.9</span>,                          <span class="cm"># nucleus sampling (optional)</span>
+    stop_sequences=[<span class="str">"END"</span>],             <span class="cm"># early-stop markers</span>
+    system=<span class="str">"You are a precise senior Python engineer. Be concise."</span>,
+    messages=[...],                     <span class="cm"># alternating user/assistant turns</span>
+    metadata={<span class="str">"user_id"</span>: <span class="str">"u_123"</span>},      <span class="cm"># optional tracking</span>
+)</code></pre>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card"><h3><span class="ico">🌡️</span> Temperature guide</h3>
+      <ul>
+        <li><code class="inline">0.0 – 0.3</code> → extraction, classification, code gen</li>
+        <li><code class="inline">0.5 – 0.7</code> → general-purpose assistants</li>
+        <li><code class="inline">0.8 – 1.0</code> → brainstorming, creative writing</li>
+      </ul></div>
+    <div class="card"><h3><span class="ico">🛡️</span> Environment & resilience</h3>
+      <ul>
+        <li><code class="inline">ANTHROPIC_API_KEY</code> — auth (required)</li>
+        <li>SDKs retry 429/5xx automatically with backoff</li>
+        <li>Set <code class="inline">timeout=</code> and <code class="inline">max_retries=</code> on the client</li>
+        <li>Handle 429 → exponential backoff + jitter in your app layer</li>
+      </ul></div>
+  </div>
+  <div class="callout tip"><b>💡 System prompt = steering wheel</b>Put role, tone, constraints, and output format in <code class="inline">system</code> — not in the user message. It applies to the whole conversation and is the highest-leverage place to control behavior.</div>
+</section>
+<!-- ================= EXAMPLES ================= -->
+<section id="examples">
+  <div class="sec-head">
+    <span class="tag t4">04 · Code Examples</span>
+    <h2>Multi-turn chat, three ways</h2>
+    <p>The same production-ready conversation loop in Python, TypeScript, and raw cURL. Switch tabs and copy what you need.</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="py" onclick="showTab('py', this)">🐍 Python</button>
+    <button class="tab" data-tab="ts" onclick="showTab('ts', this)">⬢ TypeScript</button>
+    <button class="tab" data-tab="curl" onclick="showTab('curl', this)">🌐 cURL</button>
+  </div>
+
+  <div id="tab-py" class="tabpanel active">
+    <div class="codecard">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">chat.py</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code><span class="kw">import</span> anthropic
+
+client = anthropic.Anthropic()
+history = []
+
+<span class="kw">def</span> <span class="fn">chat</span>(user_text: <span class="fn">str</span>) -&gt; <span class="fn">str</span>:
+    history.append({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: user_text})
+    resp = client.messages.<span class="fn">create</span>(
+        model=<span class="str">"claude-sonnet-4-5"</span>,
+        system=<span class="str">"You are a friendly tutor. Use analogies."</span>,
+        max_tokens=<span class="num">1024</span>,
+        messages=history,
+    )
+    reply = resp.content[<span class="num">0</span>].text
+    history.append({<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: reply})
+    <span class="kw">return</span> reply
+
+<span class="fn">print</span>(<span class="fn">chat</span>(<span class="str">"What is a neural network?"</span>))
+<span class="fn">print</span>(<span class="fn">chat</span>(<span class="str">"Explain it to a 5-year-old."</span>))  <span class="cm"># context preserved ✨</span></code></pre>
+    </div>
+  </div>
+
+  <div id="tab-ts" class="tabpanel">
+    <div class="codecard">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">chat.ts</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code><span class="kw">import</span> Anthropic <span class="kw">from</span> <span class="str">"@anthropic-ai/sdk"</span>;
+
+<span class="kw">const</span> client = <span class="kw">new</span> <span class="fn">Anthropic</span>();
+<span class="kw">const</span> history: Anthropic.MessageParam[] = [];
+
+<span class="kw">async function</span> <span class="fn">chat</span>(userText: string): <span class="fn">Promise</span>&lt;string&gt; {
+  history.<span class="fn">push</span>({ role: <span class="str">"user"</span>, content: userText });
+  <span class="kw">const</span> resp = <span class="kw">await</span> client.messages.<span class="fn">create</span>({
+    model: <span class="str">"claude-sonnet-4-5"</span>,
+    system: <span class="str">"You are a friendly tutor. Use analogies."</span>,
+    max_tokens: <span class="num">1024</span>,
+    messages: history,
+  });
+  <span class="kw">const</span> reply = resp.content[<span class="num">0</span>].type === <span class="str">"text"</span> ? resp.content[<span class="num">0</span>].text : <span class="str">""</span>;
+  history.<span class="fn">push</span>({ role: <span class="str">"assistant"</span>, content: reply });
+  <span class="kw">return</span> reply;
+}
+
+<span class="fn">console</span>.log(<span class="kw">await</span> <span class="fn">chat</span>(<span class="str">"What is a neural network?"</span>));</code></pre>
+    </div>
+  </div>
+
+  <div id="tab-curl" class="tabpanel">
+    <div class="codecard">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">terminal</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code>curl https://api.anthropic.com/v1/messages \
+  -H <span class="str">"content-type: application/json"</span> \
+  -H <span class="str">"x-api-key: $ANTHROPIC_API_KEY"</span> \
+  -H <span class="str">"anthropic-version: 2023-06-01"</span> \
+  -d <span class="str">'{
+    "model": "claude-sonnet-4-5",
+    "max_tokens": 1024,
+    "system": "You are a friendly tutor.",
+    "messages": [
+      {"role": "user", "content": "What is a neural network?"}
+    ]
+  }'</span></code></pre>
+    </div>
+  </div>
+
+  <div class="callout tip"><b>💡 Roles alternate strictly</b>The <code class="inline">messages</code> array must alternate <code class="inline">user</code> → <code class="inline">assistant</code> → <code class="inline">user</code>. Consecutive same-role messages are rejected; merge them into one turn instead.</div>
+</section>
+<!-- ================= ADVANCED ================= -->
+<section id="advanced">
+  <div class="sec-head">
+    <span class="tag t2">05 · Advanced Features</span>
+    <h2>Level up: the power toolkit</h2>
+    <p>Everything that turns a chatbot into a production system — agents, multimodality, real-time UX, caching, reasoning, and scale.</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="card feature f1"><h3><span class="ico">🛠️</span> Tool Use (Function Calling)</h3>
+      <p>Let Claude call <i>your</i> functions — weather APIs, databases, calculators. Claude decides when to call and with what args; you execute and return the result.</p>
+      <ul><li>Define tools with JSON Schema</li><li>Stop reason <code class="inline">tool_use</code> → run the tool → send back <code class="inline">tool_result</code></li><li>The loop continues until Claude answers in text</li></ul></div>
+    <div class="card feature f3"><h3><span class="ico">👁️</span> Vision (Multimodal)</h3>
+      <p>Send images (JPEG/PNG/GIF/WebP) inside user messages for analysis, OCR, chart reading, or UI screenshots. Base64 or URL.</p>
+      <ul><li>Place images <i>before</i> text for best results</li><li>Great for: extraction, comparison, accessibility</li><li>Supports base64 and public URLs</li></ul></div>
+    <div class="card feature f2"><h3><span class="ico">🌊</span> Streaming</h3>
+      <p>Token-by-token responses via SSE for instant-feeling UIs. Use the SDK's stream helper and iterate over events.</p>
+      <ul><li><code class="inline">content_block_delta</code> → new text chunk</li><li><code class="inline">message_delta</code> → stop_reason &amp; usage</li><li>Aborts are cheap — stop when the user navigates away</li></ul></div>
+    <div class="card feature f4"><h3><span class="ico">💾</span> Prompt Caching</h3>
+      <p>Mark large, static prompt blocks with <code class="inline">cache_control</code> to pay ~10× less for reads and get up to 85% faster responses on cache hits.</p>
+      <ul><li>Perfect for long system prompts, docs, tool sets</li><li>5-minute TTL refreshed on each hit</li><li>Cache breakpoint: <code class="inline">{"type":"ephemeral"}</code></li></ul></div>
+  </div>
+  <div class="codecard" style="margin-top:26px">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">tool_use.py — the agent loop</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code>tools = [{
+    <span class="str">"name"</span>: <span class="str">"get_weather"</span>,
+    <span class="str">"description"</span>: <span class="str">"Get current weather for a city"</span>,
+    <span class="str">"input_schema"</span>: {
+        <span class="str">"type"</span>: <span class="str">"object"</span>,
+        <span class="str">"properties"</span>: {
+            <span class="str">"city"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>, <span class="str">"description"</span>: <span class="str">"City name"</span>},
+            <span class="str">"unit"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>, <span class="str">"enum"</span>: [<span class="str">"c"</span>, <span class="str">"f"</span>]},
+        },
+        <span class="str">"required"</span>: [<span class="str">"city"</span>],
+    },
+}]
+
+response = client.messages.<span class="fn">create</span>(
+    model=<span class="str">"claude-sonnet-4-5"</span>, max_tokens=<span class="num">1024</span>,
+    tools=tools,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"What's the weather in Tokyo?"</span>}],
+)
+
+<span class="kw">if</span> response.stop_reason == <span class="str">"tool_use"</span>:
+    tool = <span class="kw">next</span>(b <span class="kw">for</span> b <span class="kw">in</span> response.content <span class="kw">if</span> b.type == <span class="str">"tool_use"</span>)
+    result = <span class="fn">run_my_weather_fn</span>(tool.input)          <span class="cm"># ← your code executes</span>
+
+    final = client.messages.<span class="fn">create</span>(                  <span class="cm"># send result back</span>
+        model=<span class="str">"claude-sonnet-4-5"</span>, max_tokens=<span class="num">1024</span>, tools=tools,
+        messages=[
+            {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"What's the weather in Tokyo?"</span>},
+            {<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: response.content},
+            {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: [{
+                <span class="str">"type"</span>: <span class="str">"tool_result"</span>,
+                <span class="str">"tool_use_id"</span>: tool.id,
+                <span class="str">"content"</span>: <span class="fn">str</span>(result),
+            }]},
+        ],
+    )
+    <span class="fn">print</span>(final.content[<span class="num">0</span>].text)</code></pre>
+  </div>
+
+  <div class="grid g2" style="margin-top:26px">
+    <div class="codecard">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">vision.py</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code><span class="kw">import</span> base64
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"chart.png"</span>, <span class="str">"rb"</span>) <span class="kw">as</span> f:
+    img = base64.standard_b64encode(f.<span class="fn">read</span>()).<span class="fn">decode</span>()
+
+message = client.messages.<span class="fn">create</span>(
+    model=<span class="str">"claude-sonnet-4-5"</span>, max_tokens=<span class="num">1024</span>,
+    messages=[{
+        <span class="str">"role"</span>: <span class="str">"user"</span>,
+        <span class="str">"content"</span>: [
+            {<span class="str">"type"</span>: <span class="str">"image"</span>,
+             <span class="str">"source"</span>: {<span class="str">"type"</span>: <span class="str">"base64"</span>,
+                        <span class="str">"media_type"</span>: <span class="str">"image/png"</span>,
+                        <span class="str">"data"</span>: img}},
+            {<span class="str">"type"</span>: <span class="str">"text"</span>,
+             <span class="str">"text"</span>: <span class="str">"Summarize this chart's trend."</span>},
+        ],
+    }],
+)</code></pre>
+    </div>
+    <div class="codecard">
+      <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">streaming.py</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code><span class="kw">with</span> client.messages.<span class="fn">stream</span>(
+    model=<span class="str">"claude-sonnet-4-5"</span>,
+    max_tokens=<span class="num">1024</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>,
+               <span class="str">"content"</span>: <span class="str">"Write a haiku about code."</span>}],
+) <span class="kw">as</span> stream:
+    <span class="kw">for</span> text <span class="kw">in</span> stream.<span class="fn">text_stream</span>:
+        <span class="fn">print</span>(text, end=<span class="str">""</span>, flush=<span class="kw">True</span>)  <span class="cm"># ⌨️ typewriter</span>
+
+final = stream.<span class="fn">get_final_message</span>()        <span class="cm"># assembled msg</span></code></pre>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card feature f6"><h3><span class="ico">🧠</span> Extended Thinking</h3>
+      <p>Enable <code class="inline">thinking</code> to let Claude reason step-by-step before answering — huge for math, analysis, and hard coding.</p>
+      <ul><li><code class="inline">thinking: {"type":"enabled","budget_tokens":10000}</code></li><li>Thinking tokens count toward output billing</li><li>Answer quality scales with budget</li></ul></div>
+    <div class="card feature f5"><h3><span class="ico">📚</span> Citations</h3>
+      <p>Ask Claude to ground answers in <i>your documents</i> with inline citations that point back to exact passages.</p>
+      <ul><li>Pass docs with <code class="inline">citations: {"enabled": true}</code></li><li>Responses include char-level source spans</li><li>Great for RAG, legal, and support bots</li></ul></div>
+  </div>
+
+  <div class="codecard" style="margin-top:26px">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="fname">advanced.py — caching + thinking together</span><button class="copybtn" onclick="copyCode(this)">COPY</button></div>
+<pre><code><span class="cm"># Prompt caching: big system prompt + docs cached &amp; reused across calls</span>
+message = client.messages.<span class="fn">create</span>(
+    model=<span class="str">"claude-sonnet-4-5"</span>,
+    max_tokens=<span class="num">16000</span>,
+    thinking={
+        <span class="str">"type"</span>: <span class="str">"enabled"</span>,
+        <span class="str">"budget_tokens"</span>: <span class="num">10000</span>,          <span class="cm"># reasoning allowance</span>
+    },
+    system=[{
+        <span class="str">"type"</span>: <span class="str">"text"</span>,
+        <span class="str">"text"</span>: <span class="fn">load</span>(<span class="str">"company_knowledge_base.md"</span>),   <span class="cm"># ~50K tokens</span>
+        <span class="str">"cache_control"</span>: {<span class="str">"type"</span>: <span class="str">"ephemeral"</span>},      <span class="cm"># 💾 cache it</span>
+    }],
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"Summarize our refund policy."</span>}],
+)
+
+<span class="kw">for</span> block <span class="kw">in</span> message.content:
+    <span class="kw">if</span> block.type == <span class="str">"thinking"</span>:
+        <span class="fn">print</span>(<span class="str">"🧠 reasoning:"</span>, block.thinking)
+    <span class="kw">elif</span> block.type == <span class="str">"text"</span>:
+        <span class="fn">print</span>(<span class="str">"💬 answer:"</span>, block.text)</code></pre>
+  </div>
+  <div class="callout tip"><b>⚡ Batch API + MCP</b>Need to process thousands of prompts? The <b>Batch API</b> runs them asynchronously at <b>50% cost</b> (results within 24h). To plug Claude into external tools with a universal standard, use the <b>Model Context Protocol (MCP)</b> — an open protocol for connecting servers that expose tools, resources & prompts. Claude Code and Claude Desktop speak MCP natively.</div>
+</section>
+<!-- ================= JOURNEY ================= -->
+<section id="journey">
+  <div class="sec-head">
+    <span class="tag t4">★ Certifications Journey</span>
+    <h2>Your roadmap: Explorer → Expert</h2>
+    <p>A structured path from first prompt to production architect. Each stage has recommended courses, skills to master, and a checkpoint project that becomes portfolio proof. Tick off milestones below — your progress is saved locally in your browser.</p>
+  </div>
+
+  <div class="card tracker">
+    <div class="tr-head"><h3>🎯 Journey progress</h3><span id="trPct">0% complete</span></div>
+    <div class="tr-bar"><div id="trFill"></div></div>
+    <div class="tr-grid">
+      <label class="tr-item"><input type="checkbox" data-i="0"/> Complete API quickstart + first call</label>
+      <label class="tr-item"><input type="checkbox" data-i="1"/> Build a streaming multi-turn chatbot</label>
+      <label class="tr-item"><input type="checkbox" data-i="2"/> Ship a tool-use agent (2+ tools)</label>
+      <label class="tr-item"><input type="checkbox" data-i="3"/> Add prompt caching &amp; vision</label>
+      <label class="tr-item"><input type="checkbox" data-i="4"/> Build RAG with citations</label>
+      <label class="tr-item"><input type="checkbox" data-i="5"/> Write an eval set + run batch job</label>
+      <label class="tr-item"><input type="checkbox" data-i="6"/> Build &amp; connect an MCP server</label>
+      <label class="tr-item"><input type="checkbox" data-i="7"/> Deploy a monitored production app</label>
+    </div>
+  </div>
+
+  <div class="journey-track">
+    <div class="stage s1 card">
+      <div class="shead"><span class="bicon">🌱</span><h3>Level 1 — Explorer</h3><span class="when">⏱ Weeks 1–2</span></div>
+      <p>Understand what Claude is and make your first API calls. Learn token basics, the Console workbench, and core prompt engineering patterns.</p>
+      <div class="chips"><span>LLM fundamentals</span><span>Messages API basics</span><span>Prompting 101</span><span>Tokens &amp; pricing</span></div>
+      <div class="res">📚 <code class="inline">docs.anthropic.com</code> quickstart · Anthropic Academy: <i>Claude with the API</i></div>
+      <div class="ckpt">🏁 Checkpoint project: build a CLI "ask Claude" script with a custom system prompt.</div>
+    </div>
+    <div class="stage s2 card">
+      <div class="shead"><span class="bicon">🔧</span><h3>Level 2 — Builder</h3><span class="when">⏱ Weeks 3–6</span></div>
+      <p>Master the full request lifecycle: parameters, system prompts, multi-turn state management, streaming UX, and resilient error handling.</p>
+      <div class="chips"><span>Multi-turn chat</span><span>Streaming SSE</span><span>Retries &amp; backoff</span><span>stop_reason handling</span><span>Structured output</span></div>
+      <div class="res">📚 Anthropic Cookbook notebooks · Academy: <i>Prompt Engineering with Claude</i></div>
+      <div class="ckpt">🏁 Checkpoint project: a streaming chatbot with conversation memory, retries, and truncation handling.</div>
+    </div>
+    <div class="stage s3 card">
+      <div class="shead"><span class="bicon">⚡</span><h3>Level 3 — Architect</h3><span class="when">⏱ Weeks 7–10</span></div>
+      <p>Unlock the advanced toolkit: agents that call real tools, multimodal inputs, extended thinking, caching economics, and grounded answers with citations.</p>
+      <div class="chips"><span>Tool use &amp; agents</span><span>Vision</span><span>Prompt caching</span><span>Extended thinking</span><span>Citations / RAG</span><span>Batch API</span></div>
+      <div class="res">📚 Academy: <i>Tool Use with Claude</i> · Cookbook: tool-use &amp; RAG recipes</div>
+      <div class="ckpt">🏁 Checkpoint project: an agent that orchestrates 2+ tools with caching, plus a document Q&amp;A bot with citations.</div>
+    </div>
+    <div class="stage s4 card">
+      <div class="shead"><span class="bicon">🏆</span><h3>Level 4 — Expert</h3><span class="when">⏱ Weeks 11+</span></div>
+      <p>Production engineering: evals, cost &amp; safety governance, the MCP ecosystem, and agentic workflows with Claude Code. This is senior/AI-engineer territory.</p>
+      <div class="chips"><span>Evals &amp; regression testing</span><span>Cost optimization</span><span>Safety &amp; sandboxing</span><span>MCP servers</span><span>Claude Code workflows</span></div>
+      <div class="res">📚 MCP docs &amp; SDKs · <code class="inline">github.com/anthropics</code> reference apps</div>
+      <div class="ckpt">🏁 Capstone: deploy a monitored production app — evals wired in, usage/cost dashboards, and a custom MCP server.</div>
+    </div>
+  </div>
+  <div class="callout tip"><b>📜 On "certification"</b>Anthropic currently validates skills through <b>Anthropic Academy</b> courses (anthropic.com/learn) and hands-on portfolio work rather than a formal exam-based certification. Treat the checkpoint projects above as your credentials — recruiters weigh a deployed agent or MCP server far more than a badge. Community credentials (e.g., DeepLearning.AI short-course certificates) pair nicely with this journey.</div>
+</section>
+<!-- ================= PRACTICES ================= -->
+<section id="practices">
+  <div class="sec-head">
+    <span class="tag t1">06 · Best Practices</span>
+    <h2>Ship with confidence</h2>
+    <p>Patterns that separate demo-quality from production-quality Claude applications.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3><span class="ico">✍️</span> Prompting</h3>
+      <ul><li>Be explicit about format — show an example</li><li>Use XML-ish tags: <code class="inline">&lt;doc&gt;</code>, <code class="inline">&lt;rules&gt;</code></li><li>Tell Claude who it is via <code class="inline">system</code></li><li>Give an out: "say unknown if unsure"</li></ul></div>
+    <div class="card"><h3><span class="ico">💰</span> Cost Control</h3>
+      <ul><li>Haiku for routing/classification, Sonnet for work</li><li>Prompt-caching for repeated context</li><li>Batch API for offline jobs (−50%)</li><li>Log usage from <code class="inline">response.usage</code></li></ul></div>
+    <div class="card"><h3><span class="ico">🔒</span> Safety &amp; Evals</h3>
+      <ul><li>Never trust model output as code blindly</li><li>Sandbox tool execution (esp. shell &amp; SQL)</li><li>Build a small eval set before prompt changes</li><li>Validate tool inputs against schema server-side</li></ul></div>
+  </div>
+  <div class="callout warn"><b>🧭 Where to go next</b>Official docs: <code class="inline">docs.anthropic.com</code> · Cookbook with runnable notebooks: <code class="inline">github.com/anthropics/anthropic-cookbook</code> · Try agentic coding with <b>Claude Code</b> in your terminal: <code class="inline">npm install -g @anthropic-ai/claude-code</code>.</div>
+</section>
+<!-- ================= INTERVIEW ================= -->
+<section id="interview">
+  <div class="sec-head">
+    <span class="tag t2">07 · Interview Prep</span>
+    <h2>Common Claude interview questions</h2>
+    <p>Click a question to reveal a model answer. Work through Basic → Intermediate → Advanced; the advanced ones come up in senior / AI-engineer interviews.</p>
+  </div>
+
+  <div class="lvl basic"><span class="badge">🟢 Basic</span><span class="line"></span></div>
+  <details class="qa"><summary><span class="qn">Q1</span>What is Claude, and which company develops it?<span class="chev">▶</span></summary>
+    <div class="ans">Claude is a family of large language models (assistant AI) developed by <b>Anthropic</b>, trained with a strong emphasis on safety and helpfulness. It's available through consumer apps (claude.ai), the developer <b>Console</b>, and the <b>Messages API</b> for building applications. The family spans Opus (frontier reasoning), Sonnet (balanced default), and Haiku (fast &amp; cheap).</div></details>
+  <details class="qa"><summary><span class="qn">Q2</span>Which parameters are <i>required</i> in a Messages API call?<span class="chev">▶</span></summary>
+    <div class="ans">Three: <code class="inline">model</code>, <code class="inline">max_tokens</code> (a hard cap on output length — required, unlike some other APIs), and <code class="inline">messages</code> (the conversation array). Optional knobs include <code class="inline">system</code>, <code class="inline">temperature</code>, <code class="inline">top_p</code>, <code class="inline">stop_sequences</code>, <code class="inline">tools</code>, and <code class="inline">stream</code>. The reply text lives at <code class="inline">response.content[0].text</code>.</div></details>
+  <details class="qa"><summary><span class="qn">Q3</span>What's the difference between the <i>system prompt</i> and a <i>user message</i>?<span class="chev">▶</span></summary>
+    <div class="ans">The system prompt sets persistent context — persona, tone, constraints, output format — that governs the entire conversation, while user messages are individual conversational turns. Best practice: put identity, rules, and formatting requirements in <code class="inline">system</code>; keep user messages for the actual task. It's the highest-leverage place to steer behavior.</div></details>
+  <details class="qa"><summary><span class="qn">Q4</span>What does <i>temperature</i> control, and what values would you use?<span class="chev">▶</span></summary>
+    <div class="ans">Temperature scales randomness in token sampling. Use <code class="inline">0.0–0.3</code> for extraction, classification, and code generation (deterministic), <code class="inline">0.5–0.7</code> for general assistants, and <code class="inline">0.8–1.0</code> for brainstorming and creative writing. For structured/evaluable outputs, keep it at or near 0.</div></details>
+
+  <div class="lvl inter"><span class="badge">🟡 Intermediate</span><span class="line"></span></div>
+  <details class="qa"><summary><span class="qn">Q5</span>Claude is stateless — how do you maintain a conversation?<span class="chev">▶</span></summary>
+    <div class="ans">You resend the full message history on every call. The pattern: append each user message, call the API, append the assistant's reply to your history, repeat. Rules: roles must strictly alternate <code class="inline">user</code> → <code class="inline">assistant</code>. To manage long chats, truncate or summarize older turns, since the context window (200K tokens) includes the whole history plus the output.</div></details>
+  <details class="qa"><summary><span class="qn">Q6</span>What's the difference between <i>max_tokens</i> and the <i>context window</i>?<span class="chev">▶</span></summary>
+    <div class="ans"><code class="inline">max_tokens</code> caps only the <b>output</b> of a single response (required parameter). The context window (~200K tokens for Claude 4.x models) is the combined budget of <b>input + output</b> for a request. If the response gets cut off with <code class="inline">stop_reason: "max_tokens"</code>, you set it too low or the context is full.</div></details>
+  <details class="qa"><summary><span class="qn">Q7</span>What can <i>stop_reason</i> tell you, and why must you handle it?<span class="chev">▶</span></summary>
+    <div class="ans">Key values: <code class="inline">end_turn</code> (natural completion), <code class="inline">max_tokens</code> (output truncated — must handle or users get silent cutoffs), <code class="inline">stop_sequence</code> (a marker was hit), and <code class="inline">tool_use</code> (Claude wants a tool executed — your signal to enter the tool loop). Robust production code branches on stop_reason rather than assuming text.</div></details>
+  <details class="qa"><summary><span class="qn">Q8</span>How does prompt caching work, and when should you use it?<span class="chev">▶</span></summary>
+    <div class="ans">Mark static prompt blocks with <code class="inline">cache_control: {"type":"ephemeral"}</code>. The first call writes the cache (small write premium); subsequent calls within the <b>5-minute TTL</b> read it at roughly <b>10× lower cost</b> and up to ~85% lower latency. Ideal for long system prompts, large documents, and big tool definitions that repeat across calls. Each hit refreshes the TTL.</div></details>
+  <details class="qa"><summary><span class="qn">Q9</span>Model alias vs dated snapshot — which do you use where?<span class="chev">▶</span></summary>
+    <div class="ans">An alias like <code class="inline">claude-sonnet-4-5</code> always points to the latest version of that tier — good for development so you track improvements automatically. A snapshot like <code class="inline">claude-sonnet-4-5-20250929</code> is frozen — use it in production for reproducible behavior, predictable evals, and no surprise regressions when Anthropic updates the model.</div></details>
+  <div class="lvl adv"><span class="badge">🔴 Advanced</span><span class="line"></span></div>
+  <details class="qa"><summary><span class="qn">Q10</span>Walk through the tool-use loop end to end.<span class="chev">▶</span></summary>
+    <div class="ans">1) Define tools with a JSON Schema (<code class="inline">name</code>, <code class="inline">description</code>, <code class="inline">input_schema</code>) and send them with the request. 2) Claude responds with <code class="inline">stop_reason: "tool_use"</code> and a <code class="inline">tool_use</code> block containing the tool's <code class="inline">id</code> and arguments. 3) <b>Your code</b> executes the real function (validate inputs, sandbox it). 4) Send back a <code class="inline">tool_result</code> in the next user turn, referencing the same <code class="inline">tool_use_id</code>, along with the prior assistant content. 5) Repeat until Claude answers with <code class="inline">end_turn</code>. Interview gold: the model never executes anything itself — the schema <i>descriptions</i> are how you steer tool selection.</div></details>
+  <details class="qa"><summary><span class="qn">Q11</span>How would you minimize cost in a production Claude app?<span class="chev">▶</span></summary>
+    <div class="ans"><ul>
+      <li><b>Model routing:</b> Haiku for cheap classification/routing, Sonnet for real work — don't send everything to Opus</li>
+      <li><b>Prompt caching:</b> for repeated system prompts / docs (~10× cheaper reads)</li>
+      <li><b>Batch API:</b> async jobs at 50% cost when latency isn't critical</li>
+      <li><b>Prompt hygiene:</b> trim history, summarize old turns, cap <code class="inline">max_tokens</code></li>
+      <li><b>Observability:</b> log <code class="inline">response.usage</code> tokens per feature and alert on drift</li>
+    </ul></div></details>
+  <details class="qa"><summary><span class="qn">Q12</span>How do you mitigate hallucinations?<span class="chev">▶</span></summary>
+    <div class="ans">Ground responses in provided documents (<b>RAG</b>), and use the <b>Citations</b> feature so answers link to exact source passages. Lower temperature for factual tasks. Instruct Claude to say "I don't know" when the context lacks the answer. Treat tool results as the source of truth for live data. Finally, build an eval set and regression-test prompts like you'd test code.</div></details>
+  <details class="qa"><summary><span class="qn">Q13</span>What is MCP (Model Context Protocol) and why does it matter?<span class="chev">▶</span></summary>
+    <div class="ans">MCP is an <b>open standard</b> for connecting AI models to external tools, data, and services via "MCP servers" that expose <i>tools</i>, <i>resources</i>, and <i>prompts</i>. It decouples integrations from application code: write one MCP server and any MCP-aware client — Claude Desktop, Claude Code, your own app — can use it. It matters because it replaces bespoke per-app tool glue with a reusable, ecosystem-wide protocol.</div></details>
+</section>
+<!-- ================= JOBS ================= -->
+<section id="jobs">
+  <div class="sec-head">
+    <span class="tag t1">💼 Trending Jobs &amp; Salaries</span>
+    <h2>Where Claude skills pay off</h2>
+    <p>The AI/LLM roles hiring fastest right now, what they do, the skills they demand, and indicative US base-salary ranges. Bars show where each range sits on a $0–$400K scale.</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="jobcard card">
+      <div class="jhead"><h3>🤖 AI / ML Engineer (LLM)</h3><span class="trend hot">🔥 HOT</span></div>
+      <p>Designs and ships LLM-powered features: RAG pipelines, prompt systems, evaluation, and model integration inside real products.</p>
+      <div class="salary"><span class="fig">$145K – $250K</span><span class="loc">US base · indicative</span></div>
+      <div class="sal-track"><div class="sal-fill" style="left:36%;width:26%"></div></div>
+      <div class="chips"><span>Python</span><span>RAG</span><span>Tool use</span><span>Evals</span><span>Cloud</span></div>
+      <div class="jlink">📚 Prep: <a href="#config">Config</a> · <a href="#advanced">Advanced</a></div>
+    </div>
+    <div class="jobcard card">
+      <div class="jhead"><h3>🧩 AI Agent Engineer</h3><span class="trend hot">🔥 HOT</span></div>
+      <p>The fastest-growing niche: builds autonomous agents that plan, call tools/APIs, and complete multi-step work — the MCP + tool-use skill set.</p>
+      <div class="salary"><span class="fig">$140K – $240K</span><span class="loc">US base · indicative</span></div>
+      <div class="sal-track"><div class="sal-fill" style="left:35%;width:25%"></div></div>
+      <div class="chips"><span>Tool use</span><span>MCP</span><span>Agent loops</span><span>Python/TS</span></div>
+      <div class="jlink">📚 Prep: <a href="#advanced">Advanced — Tool Use</a> · <a href="#journey">Journey L3–L4</a></div>
+    </div>
+    <div class="jobcard card">
+      <div class="jhead"><h3>✍️ Prompt Engineer / AI Applied Scientist</h3><span class="trend rising">📈 RISING</span></div>
+      <p>Crafts, tests, and systematizes prompts and few-shot strategies; owns output quality, guardrails, and structured-generation reliability.</p>
+      <div class="salary"><span class="fig">$95K – $175K</span><span class="loc">US base · indicative</span></div>
+      <div class="sal-track"><div class="sal-fill" style="left:24%;width:20%"></div></div>
+      <div class="chips"><span>Prompt patterns</span><span>Evals</span><span>XML structuring</span><span>Claude specifics</span></div>
+      <div class="jlink">📚 Prep: <a href="#config">Config — System prompts</a> · <a href="#practices">Best Practices</a></div>
+    </div>
+    <div class="jobcard card">
+      <div class="jhead"><h3>🏗️ AI Infrastructure / LLM Ops Engineer</h3><span class="trend rising">📈 RISING</span></div>
+      <p>Runs the plumbing: inference gateways, caching layers, observability, rate-limit strategy, and cost control for LLM workloads at scale.</p>
+      <div class="salary"><span class="fig">$150K – $260K</span><span class="loc">US base · indicative</span></div>
+      <div class="sal-track"><div class="sal-fill" style="left:37.5%;width:27.5%"></div></div>
+      <div class="chips"><span>Prompt caching</span><span>Batch API</span><span>Kubernetes</span><span>Observability</span></div>
+      <div class="jlink">📚 Prep: <a href="#advanced">Advanced — Caching &amp; Batch</a> · <a href="#config">Config — Resilience</a></div>
+    </div>
+    <div class="jobcard card">
+      <div class="jhead"><h3>🛡️ AI Safety / Alignment Researcher</h3><span class="trend steady">◆ SPECIALIST</span></div>
+      <p>Studies model behavior, red-teams deployments, and designs evals and policies. Labs like Anthropic hire for this — usually MS/PhD or exceptional open-source proof.</p>
+      <div class="salary"><span class="fig">$180K – $400K+</span><span class="loc">US base+ · indicative</span></div>
+      <div class="sal-track"><div class="sal-fill" style="left:45%;width:55%"></div></div>
+      <div class="chips"><span>Evals</span><span>Interpretability</span><span>Research methods</span><span>Python</span></div>
+      <div class="jlink">📚 Prep: <a href="#practices">Best Practices — Safety</a> · <a href="#models">Models</a></div>
+    </div>
+    <div class="jobcard card">
+      <div class="jhead"><h3>📊 AI Product Manager</h3><span class="trend rising">📈 RISING</span></div>
+      <p>Owns AI feature roadmaps: scoping use cases, latency/cost/quality tradeoffs, eval criteria, and go-to-market for LLM-powered products.</p>
+      <div class="salary"><span class="fig">$150K – $250K</span><span class="loc">US base · indicative</span></div>
+      <div class="sal-track"><div class="sal-fill" style="left:37.5%;width:25%"></div></div>
+      <div class="chips"><span>Use-case scoping</span><span>Cost/latency tradeoffs</span><span>Evals</span><span>Domain knowledge</span></div>
+      <div class="jlink">📚 Prep: <a href="#start">Start</a> · <a href="#models">Models</a> · <a href="#practices">Best Practices — Cost</a></div>
+    </div>
+  </div>
+
+  <div class="callout warn"><b>⚠️ About these figures</b>Salaries above are <b>indicative US base ranges</b> — directional estimates, not live market data. Actual pay varies widely by location, seniority, company, and equity (total comp at AI labs can be 2–3× base). Check live sources before negotiating: <code class="inline">levels.fyi</code> · <code class="inline">LinkedIn Jobs</code> · <code class="inline">Wellfound</code> · Anthropic itself hires across these roles at <code class="inline">anthropic.com/careers</code>. Remote roles outside the US typically pay 40–70% of US ranges.</div>
+</section>
+</main>
+
+<footer>
+  <p><b>Claude Learning Hub</b> — a single-page study companion.</p>
+  <p style="margin-top:6px">Built as a self-contained HTML file · no build step, no dependencies · open it and learn ✦</p>
+</footer>
+
+<script>
+  // ---- tab switching ----
+  function showTab(id, btn) {
+    document.querySelectorAll('.tabpanel').forEach(p =&gt; p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t =&gt; t.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ---- copy buttons ----
+  function copyCode(btn) {
+    const code = btn.closest('.codecard').querySelector('pre code');
+    navigator.clipboard.writeText(code.innerText).then(() =&gt; {
+      btn.textContent = 'COPIED ✓'; btn.classList.add('done');
+      setTimeout(() =&gt; { btn.textContent = 'COPY'; btn.classList.remove('done'); }, 1800);
+    });
+  }
+
+  // ---- highlight nav link of section in view ----
+  const sections = [...document.querySelectorAll('main section[id]')];
+  const navLinks = [...document.querySelectorAll('nav .links a')];
+  const io = new IntersectionObserver(entries =&gt; {
+    entries.forEach(e =&gt; {
+      if (e.isIntersecting) {
+        navLinks.forEach(a =&gt; a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  sections.forEach(s =&gt; io.observe(s));
+
+  // ---- journey progress tracker (persisted in localStorage) ----
+  const trBoxes = [...document.querySelectorAll('.tr-item input')];
+  const trFill = document.getElementById('trFill');
+  const trPct = document.getElementById('trPct');
+  function updateJourney(save) {
+    const done = trBoxes.filter(b =&gt; b.checked).length;
+    const pct = trBoxes.length ? Math.round(done / trBoxes.length * 100) : 0;
+    trFill.style.width = pct + '%';
+    trPct.textContent = pct + '% complete' + (pct === 100 ? ' — Expert unlocked! 🏆' : '');
+    trBoxes.forEach(b =&gt; b.closest('.tr-item').classList.toggle('done', b.checked));
+    if (save) { try { localStorage.setItem('claudeJourney', JSON.stringify(trBoxes.map(b =&gt; b.checked))); } catch (e) {} }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem('claudeJourney') || '[]');
+    trBoxes.forEach((b, i) =&gt; { b.checked = !!saved[i]; });
+  } catch (e) {}
+  trBoxes.forEach(b =&gt; b.addEventListener('change', () =&gt; updateJourney(true)));
+  updateJourney(false);
+</script>
+</body>
+</html>
